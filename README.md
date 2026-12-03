@@ -14,7 +14,7 @@
 
 **"When is the next tram?"** answered with zero friction: which nearby stop to walk to, which tram you can still catch, and when to leave the house.
 
-Live departures for **Leipzig (LVB / MDV)**, **Berlin (BVG / VBB)** and **Altenburg, Thüringen (THÜSAC buses)**. No API keys needed. It comes as:
+Live departures for **Leipzig (LVB / MDV)** and **Berlin (BVG / VBB)**. No API keys needed. It comes as:
 
 - an installable **PWA** for phones and Wear OS watches, plus native [Android and Wear OS apps](#android--wear-os-apps),
 - an **MCP server**, so Claude, ChatGPT or any MCP client can answer "next tram",
@@ -51,7 +51,7 @@ npm test           # unit tests for the transit logic and the Alexa handler
 npm run build      # dist/ (what Vercel deploys)
 ```
 
-Deployed on **Vercel**: every push to `main` goes live, every pull request gets a preview URL (`vercel.json` builds `dist/` and serves the `api/` functions). To install, open the URL in Chrome → menu → **Install app**. Long-press the icon for route shortcuts (`?route=lej-hbf`, `&back=1` for the trip back). Links can also add a ready-made route, e.g. `?add=abg-busbahnhof&lang=de` (see `PRESET_ROUTES` in [`src/data/stops.ts`](src/data/stops.ts)).
+Deployed on **Vercel**: every push to `main` goes live, every pull request gets a preview URL (`vercel.json` builds `dist/` and serves the `api/` functions). To install, open the URL in Chrome → menu → **Install app**. Long-press the icon for route shortcuts (`?route=lej-hbf`, `&back=1` for the trip back).
 
 **Watch:** on screens 380 px wide or less the app switches to a round, glanceable layout. Tap the route name to cycle favorites, the countdown to refresh. The ⌚ button previews it on a phone or desktop.
 
