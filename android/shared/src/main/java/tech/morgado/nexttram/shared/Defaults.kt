@@ -37,16 +37,6 @@ object Defaults {
             centerLat = 52.52,
             centerLon = 13.405,
         ),
-        "altenburg" to CityConfig(
-            key = "altenburg",
-            label = "Altenburg",
-            primary = "transitous",
-            hafasBase = "https://v6.db.transport.rest",
-            searchPrefix = "Altenburg (Thür.)",
-            centerLat = 50.9876,
-            centerLon = 12.4367,
-            radiusKm = 12.0,
-        ),
     )
 
     fun cityOf(key: String): CityConfig = CITIES[key] ?: CITIES.getValue("leipzig")

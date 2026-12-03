@@ -379,7 +379,7 @@ object TransitApi {
             }
             if (stops.isEmpty()) continue
             val city = r.optString("city", "leipzig").let {
-                if (it == "berlin" || it == "altenburg") it else "leipzig"
+                if (it == "berlin") it else "leipzig"
             }
             out.add(
                 Route(
@@ -492,7 +492,6 @@ object TransitApi {
     private fun shortStopName(name: String): String =
         name.replace(Regex("^Leipzig,\\s*"), "")
             .replace(Regex("\\s*\\(Berlin\\)$"), "")
-            .replace(Regex("^Altenburg \\(Thür\\.\\),\\s*"), "")
             .trim()
 
     fun parseIsoMs(iso: String): Long? {
