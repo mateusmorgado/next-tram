@@ -25,41 +25,9 @@ All of them share one TypeScript module, [`src/transit/`](src/transit/).
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  subgraph Clients
-    PWA[PWA<br/>phone and watch]
-    AND[Android and Wear OS apps<br/>Kotlin]
-    CL[Claude / ChatGPT / Gemini]
-    AL[Alexa]
-    SI[Siri Shortcut]
-    LOC[Local MCP client]
-  end
+![nextTram architecture: PWA, Vercel functions, Upstash Redis and the public transit APIs](docs/architecture.webp)
 
-  subgraph Vercel
-    MCP[api/mcp<br/>MCP over HTTP]
-    ALX[api/alexa<br/>signature check]
-    SAY[api/say]
-    FAV[api/favorites]
-  end
-
-  T[[src/transit/<br/>shared TypeScript core]]
-  R[(Upstash Redis<br/>favorites per code)]
-  TR[Transitous<br/>MOTIS]
-  HF[DB / BVG HAFAS<br/>transport.rest]
-
-  PWA --> T
-  CL --> MCP --> T
-  AL --> ALX --> T
-  SI --> SAY --> T
-  LOC -->|stdio| STD[mcp-server.mjs] --> T
-  PWA -->|sync code| FAV --> R
-  MCP & ALX & SAY --> R
-  AND -->|TWA| PWA
-  AND -->|Kotlin transit client| TR & HF
-  T --> TR
-  T -.fallback.-> HF
-```
+<sub>Deutsche Version: [docs/architecture-de.webp](docs/architecture-de.webp)</sub>
 
 Every surface answers with the same TypeScript transit core, so the app, the MCP tools, Alexa and Siri always agree. Favorites are only stored online under a personal code, which the assistants use to answer for your own route.
 
