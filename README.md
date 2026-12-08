@@ -23,6 +23,46 @@ Live departures for **Leipzig (LVB / MDV)** and **Berlin (BVG / VBB)**. No API k
 
 All of them share one TypeScript module, [`src/transit/`](src/transit/).
 
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    PWA[PWA<br/>phone and watch]
+    AND[Android and Wear OS apps<br/>Kotlin]
+    CL[Claude / ChatGPT / Gemini]
+    AL[Alexa]
+    SI[Siri Shortcut]
+    LOC[Local MCP client]
+  end
+
+  subgraph Vercel
+    MCP[api/mcp<br/>MCP over HTTP]
+    ALX[api/alexa<br/>signature check]
+    SAY[api/say]
+    FAV[api/favorites]
+  end
+
+  T[[src/transit/<br/>shared TypeScript core]]
+  R[(Upstash Redis<br/>favorites per code)]
+  TR[Transitous<br/>MOTIS]
+  HF[DB / BVG HAFAS<br/>transport.rest]
+
+  PWA --> T
+  CL --> MCP --> T
+  AL --> ALX --> T
+  SI --> SAY --> T
+  LOC -->|stdio| STD[mcp-server.mjs] --> T
+  PWA -->|sync code| FAV --> R
+  MCP & ALX & SAY --> R
+  AND -->|TWA| PWA
+  AND -->|Kotlin transit client| TR & HF
+  T --> TR
+  T -.fallback.-> HF
+```
+
+Every surface answers with the same TypeScript transit core, so the app, the MCP tools, Alexa and Siri always agree. Favorites are only stored online under a personal code, which the assistants use to answer for your own route.
+
 ## Languages
 
 **English, Deutsch and Português (Brasil)**. The app starts in the browser's language; the footer switches it. Text lives in `src/i18n/{en,de,pt}.ts`; tests check that all three have the same keys and that the voice phrases (`voice.*`) match the Alexa models in `alexa/`. To add a language, copy `en.ts`, translate it, and register it in `src/i18n/index.ts`.
