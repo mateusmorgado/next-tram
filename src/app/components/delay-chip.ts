@@ -1,3 +1,4 @@
+/** The small punctuality chip (on time / early / +late …) and the pop-up that explains its colours. */
 import { $, esc } from '../dom.ts';
 import { t } from '../../i18n/index.ts';
 import { DELAY_BRACKETS, delayLabel } from '../../transit/index.ts';

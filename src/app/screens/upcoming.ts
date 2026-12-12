@@ -1,3 +1,4 @@
+/** The "Upcoming" list of later trams: grouped rows, fold/unfold, and tap to track one. */
 import { delayChip } from '../components/delay-chip.ts';
 import { FOLDED_UPCOMING, MAX_UPCOMING } from '../config.ts';
 import type { Connection, Plan } from '../../transit/index.ts';

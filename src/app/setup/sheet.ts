@@ -1,3 +1,4 @@
+/** The "Your stops" setup sheet: open, fill, validate and save a favorite route. */
 import type { CityKey, Route, Stop } from '../../transit/index.ts';
 import type { DraftRoute } from '../types.ts';
 import { renderFavs, renderRoute } from '../components/route-bar.ts';

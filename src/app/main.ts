@@ -1,3 +1,4 @@
+/** Start of the app: picks the language and theme, connects the buttons, and loads the first departures. */
 import { renderFavs, renderRoute } from './components/route-bar.ts';
 import { autoRefresh, refresh, scheduleRefresh } from './data.ts';
 import { $, closest } from './dom.ts';

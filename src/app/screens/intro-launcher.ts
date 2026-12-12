@@ -1,3 +1,4 @@
+/** Decides when the "How it works" intro opens, and loads its code only then. */
 import { countOpen, introDue } from '../intro-gate.ts';
 import { openSetup } from '../setup/sheet.ts';
 import { saveState, state } from '../store.ts';

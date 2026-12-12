@@ -1,3 +1,4 @@
+/** The favorite chips at the top and the route line below them (from → to, with the ⇅ trip-back button). */
 import type { Route } from '../../transit/index.ts';
 import { $, esc } from '../dom.ts';
 import { activeRoute, session, state } from '../store.ts';

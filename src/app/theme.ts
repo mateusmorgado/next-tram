@@ -1,3 +1,4 @@
+/** Light / dark theme and the round watch view (the moon and ⌚ buttons). */
 import { $ } from './dom.ts';
 import { saveState, state } from './store.ts';
 

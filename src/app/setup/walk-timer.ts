@@ -1,3 +1,4 @@
+/** The "Time my walk" stopwatch that measures the walk to a stop. */
 import { $ } from '../dom.ts';
 import { form } from './form.ts';
 import { openSetup, syncSteppers } from './sheet.ts';

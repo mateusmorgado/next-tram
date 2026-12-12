@@ -1,3 +1,4 @@
+/** App-wide settings: storage key, refresh timing, list sizes, and the one shared transit client. */
 import { createTransitClient } from '../transit/index.ts';
 import type { MarkKind } from './types.ts';
 

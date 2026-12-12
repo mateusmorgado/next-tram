@@ -1,3 +1,4 @@
+/** Stop search box with suggestions (autocomplete) in the setup sheet. */
 import type { Stop } from '../../transit/index.ts';
 import { client } from '../config.ts';
 import { $, closest, esc } from '../dom.ts';
