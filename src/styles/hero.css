@@ -1,0 +1,93 @@
+/* The big countdown card: stop, line, countdown, punctuality chips, the "Leave in …" bar, the loading skeleton
+   and the faint stop/line watermark. Also the punctuality pop-up. */
+
+/* ── Hero ── */
+.hero {
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
+  border: 1px solid var(--line); overflow: hidden;
+}
+.hero-main { padding: 18px 20px 16px; cursor: pointer; }
+.hero-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.hero-stop { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin-top: 2px; }
+.hero-line { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--text-2); min-width: 0; }
+.hero-line .dir { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-count { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.count { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.count.timer .timer-text { font-size: 0.82em; } /* smaller digits, same line box: the card keeps its height */
+.count-num { font-size: 88px; font-weight: 750; line-height: 0.95; letter-spacing: -0.04em; }
+.count-unit { font-size: 22px; font-weight: 600; color: var(--text-2); }
+.times { text-align: right; font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; line-height: 1.6; padding-bottom: 6px; }
+.times b { color: var(--text); font-weight: 600; }
+.delay { white-space: nowrap; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 1px 6px; }
+.delay[data-delay-info] { cursor: pointer; }
+.delay.sm { font-size: 11px; padding: 0 5px; margin-right: 6px; }
+.delay.ontime { background: var(--go-soft); color: var(--go); }
+/* Early is the risky one (you can miss it), so it gets its own yellow. */
+.delay.early { background: #fff1b8; color: #7a5a00; }
+.delay.late { background: var(--now-soft); color: var(--now); }
+.delay.late2, .delay.late3 { background: color-mix(in srgb, var(--now) 28%, var(--now-soft)); color: var(--now); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .delay.early { background: #3d3410; color: #ffd84d; } }
+:root[data-theme='dark'] .delay.early { background: #3d3410; color: #ffd84d; }
+
+.trip-list.scrolls { overflow-y: auto; overscroll-behavior: contain; }
+.info-pop {
+  border: 0; border-radius: 18px; padding: 20px; width: min(360px, calc(100vw - 32px));
+  background: var(--surface); color: var(--text); box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);
+}
+.info-pop::backdrop { background: rgb(0 0 0 / 0.4); }
+.info-pop h2 { margin: 0 0 4px; font-size: 18px; }
+.info-pop form { display: grid; gap: 12px; }
+.info-pop .btn { justify-self: end; }
+.delay-info { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.delay-info li { display: grid; grid-template-columns: 76px 1fr; gap: 10px; align-items: start; font-size: 14px; color: var(--text-2); }
+.delay-info .delay { justify-self: start; }
+.delay.plan { background: var(--surface-2); color: var(--text-3); }
+
+.leave {
+  display: flex; align-items: center; gap: 10px; padding: 14px 20px;
+  font-weight: 650; font-size: 17px; background: var(--go-soft); color: var(--go);
+}
+.leave.now { background: var(--now); color: #fff; }
+.leave.idle { background: var(--surface-2); color: var(--text-2); }
+.leave small { font-weight: 500; opacity: 0.85; margin-left: auto; font-size: 13px; }
+.leave .link { margin-left: auto; background: none; border: 0; font-weight: 600; font-size: 13px; text-decoration: underline; color: inherit; padding: 0; }
+
+.hero-empty { padding: 28px 20px; text-align: center; color: var(--text-2); }
+.hero-empty strong { display: block; color: var(--text); font-size: 18px; margin-bottom: 4px; }
+
+.hero-skeleton { padding: 20px; display: grid; gap: 14px; }
+.sk { background: var(--surface-2); border-radius: 8px; animation: pulse 1.4s ease-in-out infinite; }
+.sk-line { height: 18px; width: 55%; }
+.sk-line.short { width: 35%; }
+.sk-big { height: 80px; width: 45%; }
+@keyframes pulse { 50% { opacity: 0.45; } }
+
+/* ── Spacing between hero, stop cards and list ── */
+main { display: grid; gap: 14px; }
+.hero-wrap { position: relative; }
+
+/* ── Stop monogram: a faint watermark so the stop is recognisable at a glance ── */
+.hero-main { position: relative; overflow: hidden; }
+.hero-main > :not(.monogram) { position: relative; z-index: 1; }
+.monogram {
+  /* top/right are set in app.js (fitMonogram) so the letters touch the card's top-right border. */
+  position: absolute; top: -0.15em; right: -0.07em; z-index: 0;
+  /* background-clip: text only paints inside the box; the padding keeps the last letter whole. */
+  padding: 0 0.1em 0 0.05em;
+  font-size: 128px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05;
+  pointer-events: none; user-select: none;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--text) var(--mono-alpha, 6%), transparent) 70%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* "Tram number" mark: the line's own colour, still faint. */
+.monogram.line-mark {
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--mono-tint, var(--text)) calc(var(--mono-alpha, 6%) * 2.6), transparent) 70%);
+  -webkit-background-clip: text; background-clip: text;
+}
+
+/* "Your pick · back to fastest" sits in the eyebrow, not in the coloured leave bar. */
+.pick { color: var(--text-2); }
+.pick .link {
+  border: 0; background: none; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit;
+  color: var(--text); text-decoration: underline; text-underline-offset: 3px;
+}

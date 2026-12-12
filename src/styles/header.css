@@ -1,0 +1,61 @@
+/* The top of the main screen: header buttons, favorite chips, the route line, notices and the install card. */
+
+/* ── Top bar (the logo and its text are Tailwind classes in index.html) ── */
+.topbar { display: flex; align-items: center; justify-content: space-between; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 12px; border: 0; background: transparent;
+  display: grid; place-items: center; color: var(--text-2);
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+.icon-btn[aria-pressed='true'] { background: var(--surface-2); color: var(--text); }
+
+/* ── Favorites ── */
+.favs {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 -16px; padding: 2px 16px;
+}
+.favs::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; color: var(--text-2);
+  font-size: 14px; font-weight: 500; white-space: nowrap;
+}
+.chip[aria-current='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.chip-add { color: var(--text-3); border-style: dashed; }
+
+/* ── Route ── */
+.route {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 10px 8px 10px 14px;
+}
+.route-text { flex: 1; min-width: 0; font-size: 14px; color: var(--text-2); }
+.route-text strong { color: var(--text); font-weight: 600; }
+.route-text .arrow { margin: 0 6px; color: var(--text-3); }
+.route-text .back-tag {
+  display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--text-2); background: var(--surface-2); border-radius: 6px; padding: 1px 6px; margin-right: 6px;
+}
+.swap-btn {
+  flex: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface-2); display: grid; place-items: center;
+}
+.swap-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+/* ── Notices ── */
+.notice {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--warn-soft); color: var(--warn);
+  border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; line-height: 1.35;
+}
+/* ── Install card ── */
+.install-card {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 32px; gap: 12px; align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow); padding: 10px 8px 10px 12px;
+}
+/* Hidden on the watch face, where there's no room for it. */
+html.watch .install-card { display: none; }
+@media (max-width: 300px) and (min-aspect-ratio: 2/3) { .install-card { display: none; } }
+
+.notice-error { background: var(--now-soft); color: var(--now); }

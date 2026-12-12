@@ -1,4 +1,4 @@
-/* NextTram "How it works" intro. Loaded only when the intro opens (lib/intro.js). */
+/* The "How it works" intro (five screens and the 3D neighbourhood). Built into its own dist/intro.css, loaded only when the intro opens (see src/app/screens/intro/helpers.ts). */
 
 :root { --in-ground: #e2ded5; --in-plate: #efece6; --in-roof: #fdfcf9; --in-edge: #b9b3a7; --in-park: #cfe2cb; }
 @media (prefers-color-scheme: dark) {

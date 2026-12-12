@@ -1,0 +1,128 @@
+/* The round watch face. It turns on by itself on tiny screens (Wear OS browsers), or with the ⌚ button
+   (html.watch). Each rule exists twice: once for the button, once for the automatic media query. */
+
+/* ── Watch view ──
+   Applied automatically on tiny screens (Wear OS browsers), or on demand via the ⌚ button. */
+@media (max-width: 300px) and (min-aspect-ratio: 2/3) {
+  html:not(.no-watch) .topbar,
+  html:not(.no-watch) .favs,
+  html:not(.no-watch) .compare,
+  html:not(.no-watch) .upcoming,
+  html:not(.no-watch) .statusbar,
+  html:not(.no-watch) .foot-links,
+  html:not(.no-watch) .lang-switch,
+  html:not(.no-watch) #errorNotice { display: none !important; }
+}
+
+html.watch body { display: grid; place-items: center; min-height: 100dvh; }
+html.watch .app {
+  width: min(360px, calc(100vw - 24px)); height: auto; aspect-ratio: 1; min-height: 0; border-radius: 50%; padding: 34px 30px;
+  background: #000; color: #fff; overflow: hidden; justify-content: center; gap: 6px;
+  box-shadow: 0 0 0 10px #2a2b30, 0 30px 60px rgb(0 0 0 / 0.35);
+  --surface: #000; --surface-2: #1b1c20; --line: #000; --text: #fff; --text-2: #c9cbd1; --text-3: #8b8d94;
+  --go: #3ecf8e; --go-soft: #0f2a20; --now: #ff6b5f; --now-soft: #3a1513; --warn: #f3b552; --warn-soft: #2e230f;
+}
+html.watch .topbar { position: fixed; top: 16px; right: 16px; }
+html.watch .topbar .brand, html.watch #themeBtn, html.watch #setupBtn, html.watch #aiBtn { display: none; }
+html.watch .favs, html.watch .compare, html.watch .upcoming, html.watch .statusbar, html.watch #errorNotice { display: none !important; }
+
+@media (max-width: 300px) and (min-aspect-ratio: 2/3) {
+  html:not(.no-watch) .app { padding: 18px 14px; justify-content: center; gap: 6px; }
+}
+
+html.watch .route, .watch-compact .route { background: none; border: 0; padding: 0; justify-content: center; }
+html.watch .route-text { text-align: center; font-size: 13px; flex: 0 1 auto; }
+html.watch .swap-btn { width: 30px; height: 30px; }
+html.watch .swap-btn svg { width: 16px; height: 16px; }
+html.watch .notice { font-size: 11px; padding: 4px 10px; border-radius: 999px; text-align: center; justify-content: center; }
+html.watch .hero { border: 0; background: none; box-shadow: none; text-align: center; }
+html.watch .hero-main { padding: 0; }
+html.watch .hero-eyebrow { display: none; }
+html.watch .hero-stop { font-size: 16px; }
+html.watch .hero-line { justify-content: center; margin-top: 4px; font-size: 13px; }
+html.watch .hero-count { flex-direction: column; align-items: center; gap: 0; margin-top: 0; }
+html.watch .count-num { font-size: 64px; }
+html.watch .times { text-align: center; padding: 0; font-size: 12px; line-height: 1.3; }
+html.watch .leave { justify-content: center; padding: 6px 14px; border-radius: 999px; font-size: 14px; margin: 8px auto 0; width: fit-content; }
+html.watch .leave small, html.watch .leave .link { display: none; }
+
+@media (max-width: 300px) and (min-aspect-ratio: 2/3) {
+  html:not(.no-watch) .route { background: none; border: 0; padding: 0; justify-content: center; }
+  html:not(.no-watch) .route-text { text-align: center; font-size: 13px; flex: 0 1 auto; }
+  html:not(.no-watch) .hero { border: 0; background: none; box-shadow: none; text-align: center; }
+  html:not(.no-watch) .hero-main { padding: 0; }
+  html:not(.no-watch) .hero-eyebrow { display: none; }
+  html:not(.no-watch) .hero-line { justify-content: center; }
+  html:not(.no-watch) .hero-count { flex-direction: column; align-items: center; gap: 0; }
+  html:not(.no-watch) .count-num { font-size: 64px; }
+  html:not(.no-watch) .times { text-align: center; padding: 0; }
+  html:not(.no-watch) .leave { justify-content: center; border-radius: 999px; margin: 8px auto 0; width: fit-content; padding: 8px 16px; }
+  html:not(.no-watch) .leave small, html:not(.no-watch) .leave .link { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* Compact route line + trimmed details for the watch face */
+.rt-short { display: none; }
+html.watch .rt-full { display: none; }
+html.watch .rt-short { display: inline; }
+html.watch .topbar { z-index: 2; }
+@media (max-width: 300px) and (min-aspect-ratio: 2/3) {
+  html:not(.no-watch) .rt-full { display: none; }
+  html:not(.no-watch) .rt-short { display: inline; }
+  html:not(.no-watch) .swap-btn { width: 30px; height: 30px; }
+  html:not(.no-watch) .count-num { font-size: 56px; }
+  html:not(.no-watch) .times div + div { display: none; }
+  html:not(.no-watch) .hero-stop { font-size: 17px; }
+  html:not(.no-watch) .hero-line { margin-top: 4px; font-size: 13px; }
+  html:not(.no-watch) .leave { font-size: 14px; padding: 6px 14px; }
+}
+@media (max-width: 300px) and (min-aspect-ratio: 2/3) and (max-height: 400px) {
+  html:not(.no-watch) .app { padding: 22px 26px; }
+}
+
+/* ── Watch: step through trams ── */
+.watch-nav, .watch-pos { display: none; }
+html.watch .watch-nav,
+html.watch .watch-pos { display: grid; }
+@media (max-width: 300px) and (min-aspect-ratio: 2/3) {
+  html:not(.no-watch) .watch-nav,
+  html:not(.no-watch) .watch-pos { display: grid; }
+}
+.watch-nav {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+  width: 36px; height: 56px; place-items: center; border: 0; border-radius: 12px;
+  background: transparent; color: var(--text-2);
+}
+.watch-nav:active { background: var(--surface-2); }
+.watch-nav svg { width: 26px; height: 26px; stroke-width: 2.4; }
+.watch-nav.next { right: -26px; }
+.watch-nav.prev { left: -26px; }
+.watch-nav[hidden] { display: none !important; }
+.watch-pos { position: absolute; left: 0; right: 0; bottom: -18px; place-items: center; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+html.watch .monogram,
+html.watch .hero-main .monogram { font-size: 150px; top: 50%; right: 50%; transform: translate(50%, -55%); background: linear-gradient(90deg, transparent 10%, rgb(255 255 255 / 0.06) 75%); -webkit-background-clip: text; background-clip: text; }
+html.watch .monogram.line-mark { background: linear-gradient(90deg, transparent 10%, color-mix(in srgb, var(--mono-tint, #fff) 22%, transparent) 75%); -webkit-background-clip: text; background-clip: text; }
+@media (max-width: 300px) and (min-aspect-ratio: 2/3) {
+  html:not(.no-watch) .monogram { font-size: 130px; top: 50%; right: 50%; transform: translate(50%, -55%); }
+  html:not(.no-watch) .watch-nav.next { right: -10px; }
+  html:not(.no-watch) .watch-nav.prev { left: -10px; }
+}
+
+/* ── Watch: minimal face ──
+   Only stop, line, countdown and leave advice. No leaves/arrives/punctuality, no 1/5 pager.
+   The line watermark sits high up and may be cut off by the round edge. */
+html.watch .times,
+html.watch .watch-pos { display: none !important; }
+html.watch .hero, html.watch .hero-main { overflow: visible; }
+/* The mark fills almost the whole face, up and to the right, the round edge may cut it, faint behind everything. */
+html.watch .monogram,
+html.watch .hero-main .monogram { position: fixed; font-size: 76vmin; top: 0; right: -4vmin; transform: translate(0, 0); z-index: 0; }
+@media (max-width: 300px) and (min-aspect-ratio: 2/3) {
+  html:not(.no-watch) .times,
+  html:not(.no-watch) .watch-pos { display: none !important; }
+  html:not(.no-watch) .hero, html:not(.no-watch) .hero-main { overflow: visible; }
+  html:not(.no-watch) .monogram { position: fixed; font-size: 76vmin; top: 0; right: -4vmin; transform: translate(0, 0); z-index: 0; }
+}

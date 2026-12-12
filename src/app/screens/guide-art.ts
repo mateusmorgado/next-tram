@@ -1,6 +1,6 @@
 /**
  * Small line drawings for the "Add NextTram to your assistant" steps, one per kind of action.
- * Colours come from CSS classes (styles.css, .art-*), so they follow light and dark mode.
+ * Colours come from CSS classes (src/styles/assistants.css, .art-*), so they follow light and dark mode.
  *   s = soft fill   c = card fill   l = line   g = accent (green)   gs = accent stroke   t = text fill
  */
 import { iosArt } from './guide-art-ios.ts';

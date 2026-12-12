@@ -1,0 +1,72 @@
+/* Line badges, the two stop cards (Stop 1 vs Stop 2), the Upcoming list, and the footer. */
+
+/* ── Line badge ── */
+.badge {
+  display: inline-grid; place-items: center; min-width: 34px; height: 26px; padding: 0 7px;
+  border-radius: 7px; font-size: 14px; font-weight: 750; color: #fff; background: var(--rail);
+  font-variant-numeric: tabular-nums; flex: none;
+}
+.badge.tram { background: var(--tram); }
+.badge.bus { background: var(--bus); }
+.badge.subway { background: var(--subway); }
+.badge.suburban { background: var(--suburban); border-radius: 999px; }
+.badge.lg { min-width: 42px; height: 32px; font-size: 17px; border-radius: 8px; }
+
+/* ── Compare ── */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stop-card {
+  text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+  padding: 12px 14px; display: grid; gap: 6px; min-width: 0;
+}
+.stop-card.best { border-color: var(--go); box-shadow: inset 0 0 0 1px var(--go); }
+.stop-card .name { font-weight: 650; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stop-card .meta { font-size: 12px; color: var(--text-3); display: flex; justify-content: space-between; gap: 6px; min-width: 0; white-space: nowrap; }
+.stop-card .meta > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.stop-card .meta .best-tag { flex: none; }
+.stop-card .best-tag { color: var(--go); font-weight: 700; }
+.stop-card .next { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; font-variant-numeric: tabular-nums; }
+.stop-card .next .in { font-size: 20px; font-weight: 700; white-space: nowrap; }
+.stop-card .next .at { font-size: 13px; color: var(--text-2); }
+.stop-card .none { font-size: 13px; color: var(--text-3); }
+.stop-card:disabled { cursor: default; }
+
+/* ── Upcoming ── */
+.section-title { font-size: 13px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin: 6px 4px 8px; }
+.section-title span:not(.st-main) { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+.trip-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.trip-list li + li { border-top: 1px solid var(--line); }
+.trip {
+  width: 100%; border: 0; background: transparent; text-align: left;
+  display: grid; grid-template-columns: 48px auto 1fr auto; align-items: center; gap: 10px;
+  padding: 11px 14px; min-height: 56px;
+}
+.trip:hover { background: var(--surface-2); }
+.trip.selected { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--text); }
+.trip .t { font-weight: 650; font-variant-numeric: tabular-nums; }
+.trip .info { min-width: 0; }
+.trip .dir, .trip .sub { display: block; }
+.trip .dir { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trip .sub { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trip .sub.both { white-space: normal; }
+.trip .in { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; font-size: 14px; }
+.trip.tight .in { color: var(--warn); font-size: 12px; font-weight: 600; }
+.trip-list li[hidden] { display: none; }
+.upcoming .more-btn { display: flex; width: fit-content; margin: 2px auto 0; }
+.upcoming .more-btn[hidden] { display: none; }
+
+/* ── Status bar ── */
+.statusbar { display: flex; justify-content: space-between; align-items: center; color: var(--text-3); font-size: 13px; margin-top: auto; padding-top: 4px; }
+.foot-links { align-self: center; display: flex; gap: 8px; margin-top: -8px; }
+.promo-link { padding: 6px 8px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--text-3); text-decoration: underline; text-underline-offset: 3px; }
+.promo-link.ext::after { content: ' ↗'; }
+.promo-link:hover { color: var(--text-2); }
+html.watch .foot-links { display: none; }
+.lang-switch { align-self: center; display: flex; gap: 2px; margin-top: -4px; }
+.lang-btn { padding: 6px 9px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--text-3); border-radius: 8px; }
+.lang-btn:hover { color: var(--text-2); }
+.lang-btn[aria-pressed="true"] { color: var(--text); font-weight: 650; }
+html.watch .lang-switch { display: none; }
+.text-btn { border: 0; background: none; display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-weight: 600; font-size: 14px; padding: 8px 4px; }
+.text-btn svg { width: 18px; height: 18px; }
+.loading #refreshBtn svg { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

@@ -15,9 +15,11 @@
     "mcp": "node mcp-server.mjs"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/three": "^0.160.0",
     "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   },
   "dependencies": {
