@@ -2,6 +2,7 @@
 import { stepTrip } from '../actions.ts';
 import { openDelayInfo } from '../components/delay-chip.ts';
 import { renderFavs, renderRoute } from '../components/route-bar.ts';
+import { PICK_KEEP_HIDDEN_MS } from '../config.ts';
 import { autoRefresh, refresh, resetData, switchRoute } from '../data.ts';
 import { $, closest } from '../dom.ts';
 import { render } from '../render.ts';
@@ -109,7 +110,18 @@ export function wireHome(): void {
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && Date.now() - session.lastFetch > 30_000) autoRefresh(true);
+    if (document.visibilityState !== 'visible') {
+      session.hiddenAt = Date.now();
+      return;
+    }
+    // A tram you tapped is for that moment. Coming back to the app later starts again from the fastest,
+    // so an old pick (e.g. a stop with its next tram hours away) doesn't hide the tram leaving now.
+    if (session.selectedId && session.hiddenAt && Date.now() - session.hiddenAt > PICK_KEEP_HIDDEN_MS) {
+      session.selectedId = null;
+      render();
+    }
+    session.hiddenAt = 0;
+    if (Date.now() - session.lastFetch > 30_000) autoRefresh(true);
   });
   window.addEventListener('online', () => refresh());
   window.addEventListener('resize', capUpcoming);

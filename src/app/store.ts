@@ -33,6 +33,8 @@ export const session = {
   fetchToken: 0,
   refreshTimer: undefined as ReturnType<typeof setInterval> | undefined,
   lastPlan: null as Plan | null,
+  /** When the app last went to the background (0 while it is open). */
+  hiddenAt: 0,
   /** A swipe just ended, so the click that follows it must be ignored. */
   swiped: false,
   /** The Upcoming list is opened past its first rows. */
