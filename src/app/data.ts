@@ -1,3 +1,4 @@
+/** Loading departures: fetches the active route, retries with back-off, and keeps the screen up to date. */
 import { renderFavs, renderRoute } from './components/route-bar.ts';
 import { REFRESH_MS, RETRY_MS, client } from './config.ts';
 import type { Route, RouteOption, Stop } from '../transit/index.ts';

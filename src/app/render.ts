@@ -1,3 +1,4 @@
+/** Draws the main screen from the current plan: hero card, stop comparison, upcoming list and status line. */
 import { $ } from './dom.ts';
 import { renderCompare } from './screens/compare.ts';
 import { renderWatchNav } from './components/watch-nav.ts';

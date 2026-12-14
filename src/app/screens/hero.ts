@@ -1,3 +1,4 @@
+/** The big hero card: which stop to walk to, the countdown, leave/arrive times and the "Leave in …" bar. */
 import type { Connection, Plan } from '../../transit/index.ts';
 import { delayChip } from '../components/delay-chip.ts';
 import { heroMark } from '../components/monogram.ts';

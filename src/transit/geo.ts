@@ -1,3 +1,4 @@
+/** Distances between coordinates, and picking the stop closest to a point. */
 import type { Place } from './types.ts';
 
 

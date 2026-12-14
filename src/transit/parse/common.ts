@@ -1,3 +1,4 @@
+/** Helpers shared by both API parsers (MOTIS and HAFAS). */
 import { shortStopName } from '../names.ts';
 import type { Departure } from '../types.ts';
 

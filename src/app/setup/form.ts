@@ -1,3 +1,4 @@
+/** The route being edited in the setup sheet, kept separate until it is saved. */
 import { DEFAULT_MODE_FILTER } from '../../data/stops.ts';
 import type { DraftRoute } from '../types.ts';
 

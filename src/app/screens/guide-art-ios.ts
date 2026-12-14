@@ -4,7 +4,7 @@
  * They are not screenshots but simplified drawings of the real screens (iOS 18 and 26), cropped to
  * the part that matters, with the button to tap marked by a green dot. The words on them come from
  * shortcutsUi.* in src/i18n/*.ts, so they match what an iPhone in that language shows.
- * Colours come from CSS classes (styles.css, .art-*), so they follow light and dark mode.
+ * Colours come from CSS classes (src/styles/assistants.css, .art-*), so they follow light and dark mode.
  */
 import { t, tx } from '../../i18n/index.ts';
 import { esc } from '../dom.ts';
@@ -16,7 +16,7 @@ const finger = (x: number, y: number) => `
   <circle class="ring" cx="${x}" cy="${y}" r="13"/>
   <circle class="g" cx="${x}" cy="${y}" r="5"/>`;
 
-/** One line of text. `cls` picks size and colour (see .art .tx* in styles.css). */
+/** One line of text. `cls` picks size and colour (see .art-ios .tx* in src/styles/assistants.css). */
 const text = (x: number, y: number, s: string, cls = 'tx', anchor = 'start') =>
   `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(s)}</text>`;
 

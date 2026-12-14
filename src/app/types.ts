@@ -1,3 +1,4 @@
+/** Types used only by the app (saved state, the route being edited). */
 import type { CityKey, ModeFilter, Route, Stop } from '../transit/index.ts';
 
 /** What the big faint mark in the hero card's corner shows. */

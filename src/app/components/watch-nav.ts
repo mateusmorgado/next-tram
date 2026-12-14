@@ -1,3 +1,4 @@
+/** The ‹ › buttons and the 1/5 counter that step through trams on the watch face. */
 import type { Plan } from '../../transit/index.ts';
 import { $ } from '../dom.ts';
 import { isCatchable } from '../../transit/index.ts';

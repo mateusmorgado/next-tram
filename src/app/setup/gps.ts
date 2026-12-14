@@ -1,3 +1,4 @@
+/** "Use the stop nearest to me": asks for the location and fills in the closest stop. */
 import type { Stop } from '../../transit/index.ts';
 import { client } from '../config.ts';
 import { stripUndefined } from '../data.ts';

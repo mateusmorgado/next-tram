@@ -1,0 +1,69 @@
+/*
+ * NextTram styles: the entry file Tailwind builds into dist/styles.css (`npm run build`).
+ *
+ * How the styling is organised:
+ *  - Tailwind classes in index.html for one-off layout (spacing, flex/grid, text sizes).
+ *  - Named classes in the files below for the pieces that repeat, or that the TypeScript
+ *    renders (hero card, trip list, assistant guides), or that the watch face reshapes.
+ *  - All colours come from theme.css, so light, dark and the watch face stay in sync.
+ *
+ * No Tailwind "preflight" reset: base.css sets the few defaults the app relies on, so the
+ * page looks exactly as it did before Tailwind.
+ */
+
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+
+/* Files scanned for Tailwind classes. Add a path here before using Tailwind classes in another file. */
+@source '../../public/index.html';
+
+/* Tailwind names for NextTram's own tokens (values live in theme.css). Sizes are in px, as before. */
+@theme inline {
+  --*: initial;
+  --spacing: 4px;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-ink-3: var(--text-3);
+  --color-go: var(--go);
+  --color-go-soft: var(--go-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-now: var(--now);
+  --color-now-soft: var(--now-soft);
+  --color-focus: var(--focus);
+  --color-transparent: transparent;
+
+  --radius-field: var(--radius-sm);
+  --radius-card: var(--radius);
+
+  --font-sans: var(--font);
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}
+
+/* `watch:` applies a class only in the round watch view switched on with the ⌚ button. */
+@custom-variant watch (&:where(html.watch *));
+
+@import './theme.css' layer(base);
+@import './base.css' layer(base);
+@import './header.css' layer(components);
+@import './hero.css' layer(components);
+@import './assistants.css' layer(components);
+@import './lists.css' layer(components);
+@import './setup.css' layer(components);
+@import './watch.css' layer(components);
+@import './small-screens.css' layer(components);

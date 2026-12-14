@@ -1,0 +1,81 @@
+/*
+ * Design tokens: every colour, radius and font NextTram uses, in one place.
+ *
+ * Two parts:
+ *  1. Plain CSS variables (--bg, --text, …). They switch with light/dark mode and the watch
+ *     face, so anything that reads them follows the theme for free.
+ *  2. The @theme block (see index.css) maps them to Tailwind names, so markup can say
+ *     `bg-surface`, `text-ink-2` or `border-line` instead of repeating colours.
+ */
+
+/* Light theme (the default). */
+:root {
+  --bg: #f4f2ee;
+  --surface: #ffffff;
+  --surface-2: #ebe8e2;
+  --line: #dcd8d0;
+  --text: #17181b;
+  --text-2: #5d5f66;
+  --text-3: #8b8d94;
+  --go: #12805c;
+  --go-soft: #dff3ea;
+  --warn: #9a5b00;
+  --warn-soft: #fbedd3;
+  --now: #c62a2a;
+  --now-soft: #fbe1df;
+  --focus: #2563eb;
+  --tram: #d7262f;
+  --bus: #7b3fa0;
+  --subway: #1d5fb4;
+  --suburban: #188744;
+  --rail: #5b6170;
+  --shadow: 0 1px 2px rgb(20 20 25 / 0.06), 0 8px 24px rgb(20 20 25 / 0.06);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+}
+
+/* Dark theme, when the phone is in dark mode and the person didn't pick "light" in the app. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --mono-alpha: 9%;
+    --bg: #101114;
+    --surface: #1a1b20;
+    --surface-2: #24262c;
+    --line: #2e3037;
+    --text: #f2f2f0;
+    --text-2: #a7a9b0;
+    --text-3: #6f727b;
+    --go: #3ecf8e;
+    --go-soft: #14382a;
+    --warn: #f3b552;
+    --warn-soft: #3a2c12;
+    --now: #ff6b5f;
+    --now-soft: #43201d;
+    --focus: #7aa7ff;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+
+/* Dark theme picked in the app (the moon button). Same values as above. */
+:root[data-theme='dark'] {
+  --mono-alpha: 9%;
+  --bg: #101114;
+  --surface: #1a1b20;
+  --surface-2: #24262c;
+  --line: #2e3037;
+  --text: #f2f2f0;
+  --text-2: #a7a9b0;
+  --text-3: #6f727b;
+  --go: #3ecf8e;
+  --go-soft: #14382a;
+  --warn: #f3b552;
+  --warn-soft: #3a2c12;
+  --now: #ff6b5f;
+  --now-soft: #43201d;
+  --focus: #7aa7ff;
+  --shadow: none;
+  color-scheme: dark;
+}

@@ -1,0 +1,36 @@
+/* Page-wide defaults: box sizing, the body font and colours, buttons, focus rings and icons. */
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+/* An app, not a page: no pinch or double-tap zoom (scrolling still works). */
+html { touch-action: pan-x pan-y; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+/* The main screen is an app, not a page: long-press or double-tap shouldn't select its text.
+   Dialogs (guides, codes, links) stay selectable so things can still be copied. */
+.app { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.app input, .app textarea { -webkit-user-select: text; user-select: text; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+[hidden] { display: none !important; }
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

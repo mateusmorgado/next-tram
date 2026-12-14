@@ -42,7 +42,7 @@ All of them share one TypeScript module, [`src/transit/`](src/transit/).
 
 ## Run the app
 
-TypeScript (strict), Node 22.18+ (runs `.ts` directly), bundled with esbuild into `dist/`:
+TypeScript (strict), Node 22.18+ (runs `.ts` directly), bundled with esbuild into `dist/`; styles built with Tailwind CSS v4:
 
 ```bash
 npm start          # builds, then serves http://localhost:8080
@@ -147,10 +147,33 @@ Google ended custom voice actions in 2023, so Google speakers can't ask NextTram
 | `src/assistants/` | MCP tools and the Alexa skill handler |
 | `src/server/` | Pieces for the online endpoints: Alexa signature check, pairing, storage, local stdio MCP server |
 | `src/sync/` | Favorites online under your code; call counts |
+| `src/styles/` | Tailwind CSS, one file per part of the screen (see *Styling* below) |
 | `api/` | Vercel functions: MCP, Alexa, Siri (`say`), favorites |
-| `public/` | `index.html`, CSS, service worker, manifest, icons, privacy policy (`privacy.html`) |
+| `public/` | `index.html`, service worker, manifest, icons, privacy policy (`privacy.html`) |
 | `android/` | Native Android (`:app`), Wear OS (`:wear`), and shared Kotlin transit (`:shared`) Gradle modules |
-| `scripts/` | `build.ts` (esbuild bundle) and `serve.ts` (local server) |
+| `scripts/` | `build.ts` (esbuild bundle + Tailwind CSS) and `serve.ts` (local server) |
 | `mcp-server.mjs` | Starts the local MCP server over stdio |
 | `alexa/`, `docs/alexa-skill.md` | Alexa voice models and the publishing guide |
 | `test/` | `node --test` suites |
+
+Every source file starts with a one-line comment that says what it does.
+
+### Styling
+
+Tailwind CSS v4, built at `npm run build` into one static `dist/styles.css` (about 38 KB, no runtime JavaScript), so the app stays as light as before.
+
+| File in `src/styles/` | What it styles |
+|---|---|
+| `index.css` | Entry file: loads Tailwind, maps the colours to Tailwind names (`bg-surface`, `text-ink-2`, `border-line` …), adds the `watch:` variant |
+| `theme.css` | Colours, radii and font, for light and dark mode |
+| `base.css` | Page defaults: body, buttons, icons, focus ring |
+| `header.css` | Header buttons, favorite chips, route line, notices, install card |
+| `hero.css` | The big countdown card, punctuality chips, "Leave in …" bar, stop watermark |
+| `lists.css` | Line badges, the two stop cards, the Upcoming list, footer |
+| `assistants.css` | "Add NextTram to your assistant" dialog and its drawings |
+| `setup.css` | "Your stops" sheet, form fields and buttons |
+| `watch.css` | The round watch face (automatic on tiny screens, or the ⌚ button) |
+| `small-screens.css` | Narrow phones and Chrome's "Desktop site" mode |
+| `intro.css` | The "How it works" intro, built separately and loaded only when it opens |
+
+One-off layout is written as Tailwind classes in `public/index.html`. Parts that repeat, that the TypeScript draws, or that the watch face reshapes keep a named class in these files. There is no Tailwind reset ("preflight"); `base.css` sets the few defaults the app needs.

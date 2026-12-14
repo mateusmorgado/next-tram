@@ -1,3 +1,4 @@
+/** Vehicle types (tram, bus, S-Bahn …) and line names, as the APIs report them. */
 import { DEFAULT_MODE_FILTER } from '../data/stops.ts';
 import type { ModeFilter, MotisLeg, Product } from './types.ts';
 

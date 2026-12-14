@@ -1,3 +1,4 @@
+/** The two stop cards under the hero (Stop 1 vs Stop 2), shown when a route has a second stop. */
 import type { Plan } from '../../transit/index.ts';
 import { $, badge, esc, setHtml } from '../dom.ts';
 import { activeRoute, session } from '../store.ts';

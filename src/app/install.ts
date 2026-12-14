@@ -1,3 +1,4 @@
+/** The "Install NextTram" card: shows the browser's install prompt, or the steps on iPhone. */
 import { $ } from './dom.ts';
 import { saveState, state } from './store.ts';
 import { t } from '../i18n/index.ts';

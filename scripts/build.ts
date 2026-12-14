@@ -1,7 +1,11 @@
 /**
- * Builds the app into dist/: bundles src/app/main.ts, copies public/, and fills the service
- * worker's file list so the whole app works offline. Run with `npm run build`.
+ * Builds the app into dist/ (what Vercel serves). Run with `npm run build`.
+ *  1. Copies public/ (index.html, icons, manifest, service worker).
+ *  2. Bundles the TypeScript in src/app/main.ts into app.js (+ lazy chunks) with esbuild.
+ *  3. Builds the CSS with Tailwind: src/styles/index.css → styles.css, src/styles/intro.css → intro.css.
+ *  4. Fills the service worker's file list and cache version, so the whole app works offline.
  */
+import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -39,6 +43,15 @@ await build({
   chunkNames: 'chunks/[name]-[hash]',
   logLevel: 'warning',
 });
+
+// Tailwind's command-line tool, run with this same Node (works the same on Windows, macOS and Linux).
+const tailwind = join(root, 'node_modules/@tailwindcss/cli/dist/index.mjs');
+for (const [input, output] of [['index.css', 'styles.css'], ['intro.css', 'intro.css']]) {
+  execFileSync(process.execPath, [tailwind, '-i', join(root, 'src/styles', input), '-o', join(dist, output), '--minify'], {
+    cwd: root,
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
+}
 
 const files = (await listFiles(dist)).filter((f) => f !== 'sw.js' && !f.endsWith('.map'));
 const hash = createHash('sha256');

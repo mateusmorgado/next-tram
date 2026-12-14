@@ -1,3 +1,4 @@
+/** The EN / DE / PT switch in the footer, and redrawing the text that changes with the language. */
 import { renderFavs, renderRoute } from './components/route-bar.ts';
 import { $, esc } from './dom.ts';
 import { currentInstallMode, showInstallCard } from './install.ts';

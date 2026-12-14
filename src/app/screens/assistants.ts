@@ -1,3 +1,4 @@
+/** The "Add NextTram to your assistant" dialog: the logo grid and each assistant's step-by-step guide. */
 import { $, esc } from '../dom.ts';
 import { getAssistants, termsText } from './assistant-guides.ts';
 import { art } from './guide-art.ts';
