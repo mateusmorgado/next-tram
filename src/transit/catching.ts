@@ -34,9 +34,15 @@ export function needsRun(conn: Catchable, now: number): boolean {
 export function planTrips(
   connections: Connection[],
   now: number,
-  { selectedId = null, slots = 1, byArrival = false }: { selectedId?: string | null; slots?: number; byArrival?: boolean } = {},
+  {
+    selectedId = null,
+    slots = 1,
+    byArrival = false,
+    maxAheadMs = Infinity,
+  }: { selectedId?: string | null; slots?: number; byArrival?: boolean; maxAheadMs?: number } = {},
 ): Plan {
-  const upcoming = connections.filter((c) => c.depMs > now).sort((a, b) => a.depMs - b.depMs);
+  // Trams further ahead than maxAheadMs are left out: "nothing soon" reads better than a 4-hour wait.
+  const upcoming = connections.filter((c) => c.depMs > now && c.depMs - now <= maxAheadMs).sort((a, b) => a.depMs - b.depMs);
   // Trip back: you're already at the station, so the best tram is the one that gets you home first.
   const pick = (list: Connection[]): Connection | null => {
     const ok = list.filter((c) => isCatchable(c, now));
@@ -59,7 +65,8 @@ export function planTrips(
   const perSlot: SlotPlan[] = [];
   for (let s = 0; s < slots; s++) {
     const mine = upcoming.filter((c) => c.slot === s);
-    perSlot.push({ slot: s, next: pick(mine), count: mine.length });
+    const later = connections.filter((c) => c.slot === s && c.depMs > now).length; // also counts trams past maxAheadMs
+    perSlot.push({ slot: s, next: pick(mine), count: later });
   }
 
   return { hero, manual, tooTight, perSlot, upcoming: upcoming.slice(0, 20) };
