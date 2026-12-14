@@ -122,6 +122,17 @@ test('a tram you cannot make even running is skipped and reported', () => {
   assert.equal(plan.manual, false);
 });
 
+test('trams further ahead than maxAheadMs are left out, but still counted per stop', () => {
+  const list = [conn(1, 2, 1), conn(1, 50, 1), conn(0, 272, 2)];
+  const plan = planTrips(list, T0, { slots: 2, maxAheadMs: 60 * 60000 });
+  assert.equal(plan.hero.id, '1:2');
+  assert.equal(plan.perSlot[0].next, null);
+  assert.equal(plan.perSlot[0].count, 1);
+  assert.deepEqual(plan.upcoming.map((c) => c.id), ['1:2', '1:50']);
+  // A tapped trip beyond the limit isn't shown either.
+  assert.equal(planTrips(list, T0, { slots: 2, maxAheadMs: 60 * 60000, selectedId: '0:272' }).hero.id, '1:2');
+});
+
 test('running saves at most a minute, and at most half the walk', () => {
   // 1 min left: a 2 min walk is a run, a 3 min walk is missed.
   assert.ok(isCatchable(conn(0, 1, 2), T0));

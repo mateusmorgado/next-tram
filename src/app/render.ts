@@ -1,4 +1,5 @@
 /** Draws the main screen from the current plan: hero card, stop comparison, upcoming list and status line. */
+import { SHOW_AHEAD_MS } from './config.ts';
 import { $ } from './dom.ts';
 import { renderCompare } from './screens/compare.ts';
 import { renderWatchNav } from './components/watch-nav.ts';
@@ -19,7 +20,7 @@ export function render(): void {
   const now = Date.now();
   const route = activeRoute();
   const slots = routeOptions(route, session.reversed).length;
-  const plan = planTrips(session.connections, now, { selectedId: session.selectedId, slots, byArrival: session.reversed });
+  const plan = planTrips(session.connections, now, { selectedId: session.selectedId, slots, byArrival: session.reversed, maxAheadMs: SHOW_AHEAD_MS });
   if (session.selectedId && plan.hero?.id !== session.selectedId) session.selectedId = null; // left, or missed even running
   session.lastPlan = plan;
 
