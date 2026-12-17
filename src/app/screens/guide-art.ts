@@ -141,6 +141,44 @@ export const ART: Record<string, string> = {
     <rect class="s" x="46" y="68" width="44" height="6" rx="3"/>
     <path class="gfill" d="M120 52h8l12-10v36l-12-10h-8z"/>
     ${waves(150, 60)}`,
+
+  // A form with a closed "Show more" row: leave it, tap Next.
+  skip: `
+    <rect class="c l" x="22" y="12" width="156" height="96" rx="10"/>
+    <rect class="s" x="36" y="24" width="50" height="6" rx="3"/>
+    <rect class="c l" x="36" y="36" width="128" height="16" rx="5"/>
+    <rect class="g" x="44" y="42" width="70" height="4" rx="2"/>
+    <rect class="s" x="36" y="62" width="56" height="6" rx="3"/>
+    <path class="l" d="M154 61l5 5 5-5"/>
+    <path class="l" d="M36 76h128"/>
+    <rect class="gfill" x="118" y="84" width="46" height="16" rx="8"/>
+    ${finger(146, 92)}`,
+
+  // A warning with a ticked box and a Connect button.
+  consent: `
+    <rect class="c l" x="30" y="10" width="140" height="100" rx="12"/>
+    <path class="gs" d="M100 20l11 19h-22z"/>
+    <path class="gs" d="M100 27v6"/>
+    <rect class="s" x="46" y="46" width="108" height="5" rx="2.5"/>
+    <rect class="s" x="46" y="56" width="88" height="5" rx="2.5"/>
+    <rect class="gfill" x="46" y="68" width="12" height="12" rx="3"/>
+    <path class="tick" d="M49 74l2.5 2.5 4.5-5"/>
+    <rect class="s" x="64" y="71" width="80" height="6" rx="3"/>
+    <rect class="gfill" x="104" y="88" width="50" height="14" rx="7"/>
+    ${finger(134, 95)}`,
+
+  // A message box with "@" typed and NextTram picked from a small list.
+  mention: `
+    <rect class="c l" x="40" y="12" width="120" height="58" rx="10"/>
+    <rect class="gfill" x="48" y="20" width="104" height="18" rx="6"/>
+    <rect class="c" x="70" y="27" width="50" height="5" rx="2.5"/>
+    <rect class="s" x="56" y="25" width="8" height="8" rx="2"/>
+    <rect class="s" x="70" y="48" width="56" height="5" rx="2.5"/>
+    <rect class="s" x="56" y="46" width="8" height="8" rx="2"/>
+    ${finger(124, 30)}
+    <rect class="c gs" x="20" y="80" width="160" height="26" rx="13"/>
+    <text class="num" x="38" y="99">@</text>
+    <path class="gs" d="M52 86v14"/>`,
 };
 
 export const art = (key: string): string => {

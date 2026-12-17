@@ -64,7 +64,16 @@ const STRUCTURE: GuideStructure[] = [
     { art: 'done' },
     { art: 'chat' },
   ] },
-  { key: 'gemini', name: 'Gemini', steps: [{ art: 'install' }, { art: 'first' }, { art: 'speak' }] },
+  { key: 'gemini', name: 'Gemini', steps: [
+    { art: 'browser', href: 'https://gemini.google.com/customize/connectors' },
+    { art: 'add' },
+    { art: 'paste', action: '[[copy:mcp]]' },
+    { art: 'skip' },
+    { art: 'consent' },
+    { art: 'done' },
+    { art: 'mention' },
+    { art: 'chat' },
+  ] },
   { key: 'siri', name: 'Siri', steps: [
     { art: 'ios-copy', action: '[[copy:siri]]' },
     { art: 'ios-plus' },
