@@ -134,7 +134,7 @@ Tools: `get_next_tram` (optional `route`, `back`, `from`/`from2`/`to`, `language
 
 ## Google Assistant / Gemini
 
-Google ended custom voice actions in 2023, so Google speakers can't ask NextTram. On Android, the native app's App Actions or "Hey Google, open NextTram" work. Gemini on the web can add MCP servers as custom apps (US, English only for now) using the `api/mcp` link.
+Google ended custom voice actions in 2023, so Google speakers can't ask NextTram. On Android, the native app's App Actions or "Hey Google, open NextTram" work. Gemini can now add MCP servers as custom apps: the in-app Gemini guide walks through it step by step (gemini.google.com → Connectors → **+ Custom** → paste the `api/mcp/<code>` link, no sign-in). It is added once on the website and then works in the Gemini phone app too. Google still lists it as US, English and personal accounts only, and is rolling it out to more accounts.
 
 ## Files
 

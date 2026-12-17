@@ -6,7 +6,7 @@ import type { DemoContext } from './helpers.ts';
 const VOICES = [
   { key: 'alexa', ask: () => t('voice.alexaOpen') },
   { key: 'siri', ask: () => `${t('voice.siri')}?` },
-  { key: 'gemini', ask: () => t('voice.google') },
+  { key: 'gemini', ask: () => t('voice.askQ') },
   { key: 'claude', ask: () => t('voice.askQ') },
   { key: 'chatgpt', ask: () => t('voice.askQ') },
 ];
