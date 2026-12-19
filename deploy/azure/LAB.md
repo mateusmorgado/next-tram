@@ -218,37 +218,30 @@ sudo apt install -y nodejs git
 
 **Check:** `node -v` prints `v22.18` or higher, and `free -h` shows 1.0G of swap.
 
-### Step 8. Get NextTram and run it
+### Step 8. Download and build NextTram
 
-**Why:** this is the same code as on Vercel. On Vercel, the `api/` folder runs as serverless functions. On a VM there
-is no Vercel, so `npm run serve` starts one Node.js server that does both jobs: it serves the app and runs the same
-`api/` code (Siri, Alexa, MCP…). It listens only on 127.0.0.1 (inside the VM); step 10 puts HTTPS in front.
+**Why:** this copies the NextTram code from GitHub onto the VM and prepares it (the same code that runs on Vercel).
 
 ```bash
-sudo git clone -b dev https://github.com/mateusmorgado/next-tram /opt/nexttram
+sudo git clone https://github.com/mateusmorgado/next-tram /opt/nexttram
 sudo chown -R azureuser: /opt/nexttram
 cd /opt/nexttram
 npm ci
 npm run build
-npm run serve &
 ```
 
-(Once the Azure files are merged into `main`, you can leave out `-b dev`.)
+`npm ci` and `npm run build` take a minute or two. Wait until you see the normal line again (`azureuser@vm-nexttram…`).
 
-**Check:**
+**Check:** `ls dist` shows a list of files, including `index.html`.
 
-```bash
-curl localhost:8080/healthz          # ok
-curl "localhost:8080/api/say?lang=en"  # a spoken sentence about the next tram, from the API
-```
+### Step 9. Start NextTram (and keep it running)
 
-Then stop the test server with `kill %1`. Notice that the site still isn't reachable from your browser: nothing listens
-on 80 or 443 yet.
+**Why:** this starts the app in the background, as a "service". It keeps running when you close Cloud Shell, starts
+again by itself when the VM restarts, and restarts by itself if it crashes. The app listens only inside the VM
+(address 127.0.0.1, port 8080). On Vercel, the `api/` part runs as "functions"; here one Node.js program does
+everything: the website and the `api/` (Siri, Alexa, MCP…).
 
-### Step 9. Run it as a service
-
-**Why:** right now the app stops when you log out. systemd is Linux's service manager: it starts the app at boot
-and restarts it if it crashes.
+Paste the whole box at once:
 
 ```bash
 sudo tee /etc/systemd/system/nexttram.service > /dev/null <<'EOF'
@@ -270,7 +263,14 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now nexttram
 ```
 
-**Check:** `systemctl status nexttram` says `active (running)`. `journalctl -u nexttram -f` shows its log live (Ctrl+C to leave).
+**Check:** `curl` opens an address and shows what comes back (like a browser, but text only).
+
+```bash
+curl localhost:8080/healthz             # shows: ok
+curl "localhost:8080/api/say?lang=en"   # shows a sentence about the next tram
+```
+
+Your browser can't open the site yet. That comes in step 10.
 
 ### Step 10. HTTPS with Caddy
 
