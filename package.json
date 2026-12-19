@@ -12,7 +12,8 @@
     "build": "node scripts/build.ts",
     "test": "node --test",
     "typecheck": "tsc",
-    "mcp": "node mcp-server.mjs"
+    "mcp": "node mcp-server.mjs",
+    "serve": "node scripts/server.ts"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",

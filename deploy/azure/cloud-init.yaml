@@ -1,0 +1,82 @@
+#cloud-config
+# Runs once, on the VM's first boot. Azure passes this file in as "custom data" (see main.bicep).
+# It installs Node.js and Caddy, downloads NextTram from GitHub, builds it and starts it as a service.
+# Log of this script on the VM: /var/log/cloud-init-output.log
+
+package_update: true
+package_upgrade: true
+packages:
+  - git
+  - caddy          # web server in front of the app: gets the HTTPS certificate from Let's Encrypt by itself
+  - unattended-upgrades
+
+write_files:
+  # Caddy: HTTPS for the VM's Azure DNS name, everything is passed to the app on port 8080.
+  - path: /etc/caddy/Caddyfile
+    defer: true    # written after the caddy package is installed, so the package can't overwrite it
+    content: |
+      __FQDN__ {
+        encode gzip
+        reverse_proxy 127.0.0.1:8080
+      }
+
+  # Optional settings for the app (Upstash Redis for favorites sync, Alexa skill id…). Empty is fine.
+  - path: /etc/nexttram.env
+    permissions: '0640'
+    content: |
+      # UPSTASH_REDIS_REST_URL=
+      # UPSTASH_REDIS_REST_TOKEN=
+      # ALEXA_SKILL_ID=
+
+  # The app as a systemd service: starts on boot, restarts if it crashes.
+  - path: /etc/systemd/system/nexttram.service
+    content: |
+      [Unit]
+      Description=NextTram
+      After=network-online.target
+      Wants=network-online.target
+
+      [Service]
+      User=nexttram
+      WorkingDirectory=/opt/nexttram
+      Environment=HOST=127.0.0.1 PORT=8080 NODE_ENV=production
+      EnvironmentFile=-/etc/nexttram.env
+      ExecStart=/usr/bin/node scripts/server.ts
+      Restart=always
+      RestartSec=3
+      NoNewPrivileges=true
+      ProtectSystem=strict
+      ProtectHome=true
+      ReadWritePaths=/opt/nexttram
+
+      [Install]
+      WantedBy=multi-user.target
+
+  # `sudo nexttram-update` pulls the newest code from GitHub, rebuilds and restarts.
+  - path: /usr/local/bin/nexttram-update
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      cd /opt/nexttram
+      sudo -u nexttram git fetch --depth 1 origin __BRANCH__
+      sudo -u nexttram git reset --hard FETCH_HEAD
+      sudo -u nexttram npm ci --no-audit --no-fund
+      sudo -u nexttram npm run build
+      systemctl restart nexttram
+      echo "NextTram updated to $(sudo -u nexttram git log -1 --format='%h %s')"
+
+runcmd:
+  # 1 GB swap, so `npm ci` and the build don't run out of memory on a 1 GB VM.
+  - [bash, -c, 'if [ ! -f /swapfile ]; then fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo "/swapfile none swap sw 0 0" >> /etc/fstab; fi']
+  # Node.js 22 (NextTram needs 22.18 or newer: it runs TypeScript directly).
+  - [bash, -c, 'curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs']
+  # App user + code + build.
+  - [bash, -c, 'id nexttram || useradd --system --create-home --home-dir /opt/nexttram-home --shell /usr/sbin/nologin nexttram']
+  - [bash, -c, 'mkdir -p /opt/nexttram && chown nexttram:nexttram /opt/nexttram']
+  - [sudo, -u, nexttram, git, clone, --depth, '1', --branch, __BRANCH__, __REPO__, /opt/nexttram]
+  - [bash, -c, 'cd /opt/nexttram && sudo -u nexttram npm ci --no-audit --no-fund && sudo -u nexttram npm run build']
+  - [bash, -c, 'chgrp nexttram /etc/nexttram.env']
+  - [systemctl, daemon-reload]
+  - [systemctl, enable, --now, nexttram]
+  - [systemctl, restart, caddy]
