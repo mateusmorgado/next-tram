@@ -51,7 +51,7 @@ npm test           # unit tests for the transit logic and the Alexa handler
 npm run build      # dist/ (what Vercel deploys)
 ```
 
-Deployed on **Vercel**: every push to `main` goes live, every pull request gets a preview URL (`vercel.json` builds `dist/` and serves the `api/` functions). To install, open the URL in Chrome → menu → **Install app**. Long-press the icon for route shortcuts (`?route=lej-hbf`, `&back=1` for the trip back).
+Deployed on **Vercel**: every push to `main` goes live, every pull request gets a preview URL (`vercel.json` builds `dist/` and serves the `api/` functions). Also runs on its own Azure VM with a virtual network, firewall and HTTPS: **[deploy/azure](deploy/azure/README.md)** (`npm run serve` is the self-hosting server). To install, open the URL in Chrome → menu → **Install app**. Long-press the icon for route shortcuts (`?route=lej-hbf`, `&back=1` for the trip back).
 
 **Watch:** on screens 380 px wide or less the app switches to a round, glanceable layout. Tap the route name to cycle favorites, the countdown to refresh. The ⌚ button previews it on a phone or desktop.
 

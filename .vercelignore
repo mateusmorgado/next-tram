@@ -4,3 +4,5 @@ scripts/serve.ts
 test
 docs
 README.md
+scripts/server.ts
+deploy
