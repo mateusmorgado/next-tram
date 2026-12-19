@@ -81,7 +81,7 @@ az network vnet create -g $RG -n vnet-nexttram --address-prefixes 10.20.0.0/16 \
   --subnet-name snet-web --subnet-prefixes 10.20.1.0/24
 ```
 
-**Check:** `az network vnet subnet list -g $RG --vnet-name vnet-nexttram -o table` shows `snet-web` with `10.20.1.0/24`.
+**Check:** `az network vnet subnet list -g rg-nexttram --vnet-name vnet-nexttram -o table` shows `snet-web` with `10.20.1.0/24`.
 
 ### Step 3. Network security group (the firewall)
 
@@ -117,7 +117,7 @@ az network nsg rule create -g $RG --nsg-name nsg-nexttram-web -n Allow-SSH-from-
 az network vnet subnet update -g $RG --vnet-name vnet-nexttram -n snet-web --network-security-group nsg-nexttram-web
 ```
 
-**Check:** `az network nsg rule list -g $RG --nsg-name nsg-nexttram-web -o table` lists your 3 rules. Add
+**Check:** `az network nsg rule list -g rg-nexttram --nsg-name nsg-nexttram-web -o table` lists your 3 rules. Add
 `--include-default` to also see Azure's hidden ones, including `DenyAllInBound`.
 
 ### Step 4. Public IP address with a DNS name
@@ -135,7 +135,7 @@ assignment **Static**, DNS name label `nexttram-mateus` (if it's taken, add a nu
 az network public-ip create -g $RG -n pip-nexttram --sku Standard --allocation-method Static --dns-name $DNS_LABEL
 ```
 
-**Check:** `az network public-ip show -g $RG -n pip-nexttram --query "{ip:ipAddress, name:dnsSettings.fqdn}" -o table`
+**Check:** `az network public-ip show -g rg-nexttram -n pip-nexttram --query "{ip:ipAddress, name:dnsSettings.fqdn}" -o table`
 shows an IP and the full DNS name. Write the name down: it's your site's address.
 
 ### Step 5. The virtual machine
@@ -165,7 +165,7 @@ az vm create -g $RG -n vm-nexttram --nics nic-nexttram --image Ubuntu2404 --size
 az vm auto-shutdown -g $RG -n vm-nexttram --time 2200   # in UTC = 23:00 Berlin in winter
 ```
 
-**Check:** `az vm show -g $RG -n vm-nexttram -d --query "{state:powerState, private:privateIps, public:publicIps}" -o table`
+**Check:** `az vm show -g rg-nexttram -n vm-nexttram -d --query "{state:powerState, private:privateIps, public:publicIps}" -o table`
 shows `VM running`, a private IP like `10.20.1.4` and your public IP.
 
 ---
@@ -294,7 +294,7 @@ doesn't load, `journalctl -u caddy -n 50` shows why (usually: wrong name, or por
 1. **Break the firewall:** in the portal, open the NSG and change `Allow-HTTPS` to **Deny**. Reload the site: it hangs.
    Change it back. That's what the NSG does.
 2. **Effective rules:** open the VM → **Networking → Network settings**. You see your rules plus Azure's defaults,
-   exactly as they apply to the NIC. (CLI: `az network nic list-effective-nsg -g $RG -n nic-nexttram -o table`.)
+   exactly as they apply to the NIC. (CLI: `az network nic list-effective-nsg -g rg-nexttram -n nic-nexttram -o table`.)
 3. **Private vs public:** on the VM, `curl -s https://api.ipify.org` shows the public IP, while `ip addr` shows only the
    private one.
 4. **Resize:** stop the VM, change its size to Standard_B2s, start it, and run `nproc` (2 CPUs now). Change it back,
@@ -358,7 +358,7 @@ az policy assignment create -n allowed-vm-sizes --scope $RG_ID --policy $SKU_DEF
   --params '{"listOfAllowedSKUs":{"value":["Standard_B1s"]}}'
 ```
 
-**Check:** wait about 5 minutes, then try to break the rule: `az vm resize -g $RG -n vm-nexttram --size Standard_B2s`.
+**Check:** wait about 5 minutes, then try to break the rule: `az vm resize -g rg-nexttram -n vm-nexttram --size Standard_B2s`.
 Azure refuses with `RequestDisallowedByPolicy`. Under Policy → **Compliance** you see whether your existing resources
 follow the rules (the first scan takes up to 30 minutes).
 
@@ -401,7 +401,7 @@ az role assignment create --role Reader --scope $RG_ID --assignee "<their email 
 ```
 
 **Check:** rg-nexttram → Access control (IAM) → **Check access** → search their name: it shows Reader at this resource
-group. `az role assignment list -g $RG -o table` lists every assignment.
+group. `az role assignment list -g rg-nexttram -o table` lists every assignment.
 
 ### Step 17. Activity log: who did what
 
