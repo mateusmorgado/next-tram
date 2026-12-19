@@ -32,7 +32,7 @@ Time: about 1.5 hours. Cost: see step 0. Stuck? The finished version is [`main.b
 
 **Why:** Azure bills by the hour. A budget emails you before a forgotten resource gets expensive.
 This lab stays in the free account if you have one (Standard_B1s VM and a small disk for 12 months). Without the free
-account it costs about 10 € a month while everything exists, and nothing once you delete it in step 13.
+account it costs about 10 € a month while everything exists, and nothing once you delete it in step 18.
 
 **Portal:** search **Cost Management** → **Budgets** → **+ Add**. Scope: your subscription. Amount: **5** (€).
 Alert condition: **Actual**, **80 %**, your email. Create.
@@ -310,12 +310,123 @@ When there's new code on GitHub, on the VM:
 cd /opt/nexttram && git pull && npm ci && npm run build && sudo systemctl restart nexttram
 ```
 
-### Step 13. Stop or clean up
+---
+
+## Part 4: Governance
+
+Governance means deciding who may do what, where things may be created, and keeping a record. Here you add the four
+everyday tools: tags, Azure Policy, locks and role-based access (RBAC), so another person can look at your setup without
+being able to change it.
+
+### Step 13. Tags
+
+**Why:** tags are labels (key = value) on resources. Companies use them to see who owns what and which project pays for
+it. Cost Management can group costs by tag.
+
+**Portal:** Resource groups → rg-nexttram → **Tags**: add `project` = `nexttram`, `owner` = `mateus`, `env` = `lab`.
+Apply. Do the same on the VM (VM → Tags).
+
+**CLI:**
+
+```bash
+az group update -n $RG --tags project=nexttram owner=mateus env=lab
+az resource tag --tags project=nexttram owner=mateus env=lab -g $RG -n vm-nexttram --resource-type Microsoft.Compute/virtualMachines
+```
+
+**Check:** `az resource list --tag project=nexttram -o table` lists what carries the tag. Note that tags on a resource
+group are not copied to the resources inside it automatically.
+
+### Step 14. Azure Policy: rules nobody can skip
+
+**Why:** a policy is a rule Azure enforces when anyone creates or changes a resource. You assign two built-in policies
+to the resource group: resources only in Germany West Central, and VMs only in the size Standard_B1s. That is how
+companies stop someone from creating an expensive VM by accident.
+
+**Portal:** search **Policy** → **Assignments** → **Assign policy**. Scope: your subscription / rg-nexttram. Policy
+definition: search **Allowed locations**. On the **Parameters** tab pick **Germany West Central**. Review + create.
+Then a second assignment with **Allowed virtual machine size SKUs**, parameter **Standard_B1s**.
+
+**CLI:**
+
+```bash
+RG_ID=$(az group show -n $RG --query id -o tsv)
+LOC_DEF=$(az policy definition list --query "[?displayName=='Allowed locations'].name" -o tsv)
+SKU_DEF=$(az policy definition list --query "[?displayName=='Allowed virtual machine size SKUs'].name" -o tsv)
+az policy assignment create -n allowed-locations --scope $RG_ID --policy $LOC_DEF \
+  --params '{"listOfAllowedLocations":{"value":["germanywestcentral"]}}'
+az policy assignment create -n allowed-vm-sizes --scope $RG_ID --policy $SKU_DEF \
+  --params '{"listOfAllowedSKUs":{"value":["Standard_B1s"]}}'
+```
+
+**Check:** wait about 5 minutes, then try to break the rule: `az vm resize -g $RG -n vm-nexttram --size Standard_B2s`.
+Azure refuses with `RequestDisallowedByPolicy`. Under Policy → **Compliance** you see whether your existing resources
+follow the rules (the first scan takes up to 30 minutes).
+
+### Step 15. A delete lock
+
+**Why:** a lock protects resources from mistakes, even by an owner. With a **Delete** lock, things can still be changed
+but not deleted until someone removes the lock on purpose.
+
+**Portal:** rg-nexttram → **Settings → Locks → + Add**: name `no-delete`, lock type **Delete**. OK.
+
+**CLI:**
+
+```bash
+az lock create -n no-delete -g $RG --lock-type CanNotDelete --notes "Lab: remove before cleanup"
+```
+
+**Check:** try to delete the public IP (Public IP → Delete). Azure refuses and names the lock.
+
+### Step 16. Give someone read-only access (RBAC)
+
+**Why:** Azure role-based access control (RBAC) always has three parts: **who** (a user or group), **what** (a role,
+such as Reader, Contributor or Owner) and **where** (the scope: subscription, resource group or a single resource).
+Give a friend, a mentor or an interviewer the **Reader** role on rg-nexttram and they can open every setting you built,
+but change nothing and see nothing else in your account. The website itself is public anyway; this is about seeing the
+Azure setup behind it.
+
+**Portal:**
+
+1. Invite them: search **Microsoft Entra ID** → **Users** → **+ New user → Invite external user**. Enter their email
+   and a short message. Invite. (They become a guest in your directory.)
+2. Give the role: rg-nexttram → **Access control (IAM)** → **+ Add → Add role assignment**. Role: **Reader**.
+   Members: **+ Select members**, pick the guest. **Review + assign**.
+3. They accept the invitation email, sign in at portal.azure.com, click their name at the top right →
+   **Switch directory** → your directory. They now see rg-nexttram and nothing else.
+
+**CLI:** the invitation is easiest in the portal (step 1 above). The role assignment, once the guest exists:
+
+```bash
+az role assignment create --role Reader --scope $RG_ID --assignee "<their email as shown in Entra ID>"
+```
+
+**Check:** rg-nexttram → Access control (IAM) → **Check access** → search their name: it shows Reader at this resource
+group. `az role assignment list -g $RG -o table` lists every assignment.
+
+### Step 17. Activity log: who did what
+
+**Why:** every change in Azure is recorded: who, what, when, and whether it worked. That is the audit trail governance
+relies on. Your refused resize from step 14 and the refused delete from step 15 are in there too.
+
+**Portal:** rg-nexttram → **Activity log**.
+
+**CLI:**
+
+```bash
+az monitor activity-log list -g $RG --offset 1d \
+  --query "[].{when:eventTimestamp, who:caller, what:operationName.localizedValue, result:status.value}" -o table
+```
+
+**Check:** you see your own email next to each step you did, and the failed attempts marked as Failed.
+
+### Step 18. Stop or clean up
 
 - **Pause:** VM → **Stop**. In the portal, Stop also deallocates, so Azure stops billing for the VM.
   (`az vm stop` alone does not; use `az vm deallocate`.) The disk and the static IP still cost a little.
 - **Delete everything:** Resource groups → rg-nexttram → **Delete resource group**, or
-  `az group delete -n rg-nexttram --yes`. Afterwards, try `./deploy.sh` to see the same thing rebuilt from code.
+  `az group delete -n rg-nexttram --yes`. Remove the lock from step 15 first (Locks → Delete, or
+  `az lock delete -n no-delete -g $RG`), otherwise Azure refuses. The policies and role assignments go with the resource
+  group; remove the guest under Entra ID → Users. Afterwards, try `./deploy.sh` to see the same thing rebuilt from code.
 
 ---
 
