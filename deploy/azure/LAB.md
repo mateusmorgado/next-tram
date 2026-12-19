@@ -17,7 +17,7 @@ Internet ──► Public IP pip-nexttram (nexttram-mateus.germanywestcentral.cl
                  │
    VNet vnet-nexttram 10.20.0.0/16
      └─ Subnet snet-web 10.20.1.0/24  ◄── NSG nsg-nexttram-web: 80 + 443 from anyone, 22 only from you
-          └─ NIC ─ VM vm-nexttram (Ubuntu 24.04, Standard_B1s)
+          └─ NIC ─ VM vm-nexttram (Ubuntu 24.04, Standard_B2ats_v2)
                      Caddy :443 (HTTPS) ──► NextTram node server :8080 (app + /api)
 ```
 
@@ -31,7 +31,7 @@ Time: about 1.5 hours. Cost: see step 0. Stuck? The finished version is [`main.b
 ### Step 0. Put a budget alarm on your subscription
 
 **Why:** Azure bills by the hour. A budget emails you before a forgotten resource gets expensive.
-This lab stays in the free account if you have one (Standard_B1s VM and a small disk for 12 months). Without the free
+This lab stays in the free account if you have one (Standard_B2ats_v2 VM and a small disk for 12 months). Without the free
 account it costs about 10 € a month while everything exists, and nothing once you delete it in step 18.
 
 **Portal:** search **Cost Management** → **Budgets** → **+ Add**. Scope: your subscription. Amount: **5** (€).
@@ -142,12 +142,12 @@ shows an IP and the full DNS name. Write the name down: it's your site's address
 
 **Why:** the VM is a Linux computer in Azure's data centre. It connects to the network through a network interface
 (NIC), which ties together the subnet (private IP) and the public IP. You log in with an SSH key instead of a password.
-Standard_B1s (1 CPU, 1 GB RAM) is small and cheap and enough for NextTram. Auto-shutdown turns it off at night.
+Standard_B2ats_v2 (2 vCPU, 1 GB RAM) is small and cheap and enough for NextTram. Auto-shutdown turns it off at night.
 
 **Portal:** search **Virtual machines** → **+ Create → Azure virtual machine**.
 
 - **Basics:** rg-nexttram, name `vm-nexttram`, same region, availability options **No infrastructure redundancy required**,
-  image **Ubuntu Server 24.04 LTS - x64 Gen2**, size **Standard_B1s** (click "See all sizes" if it isn't listed).
+  image **Ubuntu Server 24.04 LTS - x64 Gen2**, size **Standard_B2ats_v2** (click "See all sizes" and search `B2ats`; the older B1s is being retired).
   Authentication **SSH public key**, username `azureuser`, **Generate new key pair**, key name `vm-nexttram_key`.
   Public inbound ports: **None** (your NSG on the subnet already handles that).
 - **Disks:** OS disk type **Standard SSD**, tick **Delete with VM**.
@@ -160,7 +160,7 @@ Standard_B1s (1 CPU, 1 GB RAM) is small and cheap and enough for NextTram. Auto-
 
 ```bash
 az network nic create -g $RG -n nic-nexttram --vnet-name vnet-nexttram --subnet snet-web --public-ip-address pip-nexttram
-az vm create -g $RG -n vm-nexttram --nics nic-nexttram --image Ubuntu2404 --size Standard_B1s \
+az vm create -g $RG -n vm-nexttram --nics nic-nexttram --image Ubuntu2404 --size Standard_B2ats_v2 \
   --admin-username azureuser --generate-ssh-keys --storage-sku StandardSSD_LRS --os-disk-delete-option Delete
 az vm auto-shutdown -g $RG -n vm-nexttram --time 2200   # in UTC = 23:00 Berlin in winter
 ```
@@ -297,8 +297,8 @@ doesn't load, `journalctl -u caddy -n 50` shows why (usually: wrong name, or por
    exactly as they apply to the NIC. (CLI: `az network nic list-effective-nsg -g rg-nexttram -n nic-nexttram -o table`.)
 3. **Private vs public:** on the VM, `curl -s https://api.ipify.org` shows the public IP, while `ip addr` shows only the
    private one.
-4. **Resize:** stop the VM, change its size to Standard_B2s, start it, and run `nproc` (2 CPUs now). Change it back,
-   because B2s isn't free.
+4. **Resize:** stop the VM, change its size to Standard_B2als_v2, start it, and run `free -h` (4 GB RAM now instead of 1).
+   Change it back, because B2als_v2 isn't free.
 5. **Compare with the answer key:** read [`main.bicep`](main.bicep). It's every step you just clicked, as code.
    That's infrastructure as code: the same setup, repeatable, in two minutes.
 
@@ -339,12 +339,12 @@ group are not copied to the resources inside it automatically.
 ### Step 14. Azure Policy: rules nobody can skip
 
 **Why:** a policy is a rule Azure enforces when anyone creates or changes a resource. You assign two built-in policies
-to the resource group: resources only in Germany West Central, and VMs only in the size Standard_B1s. That is how
+to the resource group: resources only in Germany West Central, and VMs only in the size Standard_B2ats_v2. That is how
 companies stop someone from creating an expensive VM by accident.
 
 **Portal:** search **Policy** → **Assignments** → **Assign policy**. Scope: your subscription / rg-nexttram. Policy
 definition: search **Allowed locations**. On the **Parameters** tab pick **Germany West Central**. Review + create.
-Then a second assignment with **Allowed virtual machine size SKUs**, parameter **Standard_B1s**.
+Then a second assignment with **Allowed virtual machine size SKUs**, parameter **Standard_B2ats_v2**.
 
 **CLI:**
 
@@ -355,10 +355,10 @@ SKU_DEF=$(az policy definition list --query "[?displayName=='Allowed virtual mac
 az policy assignment create -n allowed-locations --scope $RG_ID --policy $LOC_DEF \
   --params '{"listOfAllowedLocations":{"value":["germanywestcentral"]}}'
 az policy assignment create -n allowed-vm-sizes --scope $RG_ID --policy $SKU_DEF \
-  --params '{"listOfAllowedSKUs":{"value":["Standard_B1s"]}}'
+  --params '{"listOfAllowedSKUs":{"value":["Standard_B2ats_v2"]}}'
 ```
 
-**Check:** wait about 5 minutes, then try to break the rule: `az vm resize -g rg-nexttram -n vm-nexttram --size Standard_B2s`.
+**Check:** wait about 5 minutes, then try to break the rule: `az vm resize -g rg-nexttram -n vm-nexttram --size Standard_B2als_v2`.
 Azure refuses with `RequestDisallowedByPolicy`. Under Policy → **Compliance** you see whether your existing resources
 follow the rules (the first scan takes up to 30 minutes).
 

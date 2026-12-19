@@ -23,7 +23,7 @@ commands, step by step). The files here are the answer key: they build the same 
    │  ┌─ Virtual network  vnet-nexttram  10.20.0.0/16 ──────────────────┐  │
    │  │  ┌─ Subnet  snet-web  10.20.1.0/24 ── NSG nsg-nexttram-web ──┐  │  │
    │  │  │   NIC nic-nexttram (10.20.1.4)                            │  │  │
-   │  │  │     └─ VM vm-nexttram  (Ubuntu 24.04, Standard_B1s)       │  │  │
+   │  │  │     └─ VM vm-nexttram  (Ubuntu 24.04, Standard_B2ats_v2)   │  │  │
    │  │  │          Caddy :443  ──►  NextTram (Node.js) :8080        │  │  │
    │  │  └───────────────────────────────────────────────────────────┘  │  │
    │  └─────────────────────────────────────────────────────────────────┘  │
@@ -44,7 +44,7 @@ commands, step by step). The files here are the answer key: they build the same 
 
 ## Before you start
 
-- An Azure account. The [free account](https://azure.microsoft.com/free/) includes a small B1s VM for 12 months.
+- An Azure account. The [free account](https://azure.microsoft.com/free/) includes a small B2ats_v2 VM for 12 months.
   Without it, this setup costs roughly 10 € a month while the VM runs (less with the nightly shutdown).
 - Nothing to install: everything runs in **Azure Cloud Shell** in your browser.
 
@@ -103,7 +103,7 @@ ip addr show eth0                   # the private IP from the subnet (10.20.1.x)
 Small experiments:
 
 - **Firewall:** in the portal, open the NSG, change `Allow-HTTPS` to **Deny**, reload the site (it hangs), change it back.
-- **Resize:** `az vm resize -g rg-nexttram -n vm-nexttram --size Standard_B2s` (the VM restarts; check `nproc` afterwards).
+- **Resize:** `az vm resize -g rg-nexttram -n vm-nexttram --size Standard_B2als_v2` (the VM restarts; check `free -h` afterwards).
 - **Change and redeploy:** edit something in `main.bicep`, run `./deploy.sh` again. Azure only changes what's different.
 - **Preview a change first:** `az deployment group what-if -g rg-nexttram -f main.bicep -p sshPublicKey="$(cat ~/.ssh/id_ed25519.pub)" sshSourceIp=$(curl -s https://api.ipify.org)`
 
