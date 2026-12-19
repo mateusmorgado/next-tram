@@ -17,7 +17,7 @@ Internet ──► Public IP pip-nexttram (nexttram-mateus.germanywestcentral.cl
                  │
    VNet vnet-nexttram 10.20.0.0/16
      └─ Subnet snet-web 10.20.1.0/24  ◄── NSG nsg-nexttram-web: 80 + 443 from anyone, 22 only from you
-          └─ NIC ─ VM vm-nexttram (Ubuntu 24.04, Standard_B1s)
+          └─ NIC ─ VM vm-nexttram (Ubuntu 24.04, Standard_B2ts_v2)
                      Caddy :443 (HTTPS) ──► NextTram node server :8080 (app + /api)
 ```
 
@@ -31,8 +31,8 @@ Time: about 1.5 hours. Cost: see step 0. Stuck? The finished version is [`main.b
 ### Step 0. Put a budget alarm on your subscription
 
 **Why:** Azure bills by the hour. A budget emails you before a forgotten resource gets expensive.
-This lab stays in the free account if you have one (Standard_B1s VM and a small disk for 12 months). Without the free
-account it costs about 10 € a month while everything exists, and nothing once you delete it in step 18.
+This lab stays in the free account if you have one (Standard_B2ts_v2 VM and a small disk for 12 months). On pay-as-you-go
+it costs about 10 € a month while everything exists (about 1.50 € for three days), and nothing once you delete it in step 18.
 
 **Portal:** search **Cost Management** → **Budgets** → **+ Add**. Scope: your subscription. Amount: **5** (€).
 Alert condition: **Actual**, **80 %**, your email. Create.
@@ -60,7 +60,7 @@ MY_IP=$(curl -s https://api.ipify.org)   # this Cloud Shell's public IP, used fo
 az group create -n $RG -l $LOC
 ```
 
-**Check:** `az group show -n rg-nexttram -o table` shows it with `Succeeded`. If Germany West Central is refused for
+**Check:** `az group show -n rg-nexttram --query properties.provisioningState -o tsv` prints `Succeeded`. If Germany West Central is refused for
 your subscription, use West Europe everywhere instead.
 
 ### Step 2. Virtual network and subnet
@@ -81,7 +81,7 @@ az network vnet create -g $RG -n vnet-nexttram --address-prefixes 10.20.0.0/16 \
   --subnet-name snet-web --subnet-prefixes 10.20.1.0/24
 ```
 
-**Check:** `az network vnet subnet list -g $RG --vnet-name vnet-nexttram -o table` shows `snet-web` with `10.20.1.0/24`.
+**Check:** `az network vnet subnet list -g rg-nexttram --vnet-name vnet-nexttram -o table` shows `snet-web` with `10.20.1.0/24`.
 
 ### Step 3. Network security group (the firewall)
 
@@ -117,7 +117,7 @@ az network nsg rule create -g $RG --nsg-name nsg-nexttram-web -n Allow-SSH-from-
 az network vnet subnet update -g $RG --vnet-name vnet-nexttram -n snet-web --network-security-group nsg-nexttram-web
 ```
 
-**Check:** `az network nsg rule list -g $RG --nsg-name nsg-nexttram-web -o table` lists your 3 rules. Add
+**Check:** `az network nsg rule list -g rg-nexttram --nsg-name nsg-nexttram-web -o table` lists your 3 rules. Add
 `--include-default` to also see Azure's hidden ones, including `DenyAllInBound`.
 
 ### Step 4. Public IP address with a DNS name
@@ -135,37 +135,38 @@ assignment **Static**, DNS name label `nexttram-mateus` (if it's taken, add a nu
 az network public-ip create -g $RG -n pip-nexttram --sku Standard --allocation-method Static --dns-name $DNS_LABEL
 ```
 
-**Check:** `az network public-ip show -g $RG -n pip-nexttram --query "{ip:ipAddress, name:dnsSettings.fqdn}" -o table`
+**Check:** `az network public-ip show -g rg-nexttram -n pip-nexttram --query "{ip:ipAddress, name:dnsSettings.fqdn}" -o table`
 shows an IP and the full DNS name. Write the name down: it's your site's address.
 
 ### Step 5. The virtual machine
 
 **Why:** the VM is a Linux computer in Azure's data centre. It connects to the network through a network interface
 (NIC), which ties together the subnet (private IP) and the public IP. You log in with an SSH key instead of a password.
-Standard_B1s (1 CPU, 1 GB RAM) is small and cheap and enough for NextTram. Auto-shutdown turns it off at night.
+Standard_B2ts_v2 (2 vCPU, 1 GB RAM) is small and cheap and enough for NextTram. Auto-shutdown turns it off at night.
 
 **Portal:** search **Virtual machines** → **+ Create → Azure virtual machine**.
 
 - **Basics:** rg-nexttram, name `vm-nexttram`, same region, availability options **No infrastructure redundancy required**,
-  image **Ubuntu Server 24.04 LTS - x64 Gen2**, size **Standard_B1s** (click "See all sizes" if it isn't listed).
+  image **Ubuntu Server 24.04 LTS - x64 Gen2**, size **Standard_B2ts_v2** (click "See all sizes" and search `B2ts`; the older B1s is being retired).
   Authentication **SSH public key**, username `azureuser`, **Generate new key pair**, key name `vm-nexttram_key`.
   Public inbound ports: **None** (your NSG on the subnet already handles that).
 - **Disks:** OS disk type **Standard SSD**, tick **Delete with VM**.
 - **Networking:** virtual network `vnet-nexttram`, subnet `snet-web`, public IP `pip-nexttram`,
   NIC network security group **None** (again: the subnet's NSG is enough).
 - **Management:** tick **Enable auto-shutdown**, 11:00 PM, time zone (UTC+01:00) Amsterdam, Berlin…
-- **Review + create → Create**, then **Download private key and create resource**. Keep the `.pem` file: it's your key.
+- **Review + create → Create.** If Azure offers a key file to download, you can download it, but you won't need it:
+  step 6 logs in from Cloud Shell.
 
 **CLI:** (the key pair is created in Cloud Shell's `~/.ssh`)
 
 ```bash
 az network nic create -g $RG -n nic-nexttram --vnet-name vnet-nexttram --subnet snet-web --public-ip-address pip-nexttram
-az vm create -g $RG -n vm-nexttram --nics nic-nexttram --image Ubuntu2404 --size Standard_B1s \
+az vm create -g $RG -n vm-nexttram --nics nic-nexttram --image Ubuntu2404 --size Standard_B2ts_v2 \
   --admin-username azureuser --generate-ssh-keys --storage-sku StandardSSD_LRS --os-disk-delete-option Delete
 az vm auto-shutdown -g $RG -n vm-nexttram --time 2200   # in UTC = 23:00 Berlin in winter
 ```
 
-**Check:** `az vm show -g $RG -n vm-nexttram -d --query "{state:powerState, private:privateIps, public:publicIps}" -o table`
+**Check:** `az vm show -g rg-nexttram -n vm-nexttram -d --query "{state:powerState, private:privateIps, public:publicIps}" -o table`
 shows `VM running`, a private IP like `10.20.1.4` and your public IP.
 
 ---
@@ -176,22 +177,29 @@ shows `VM running`, a private IP like `10.20.1.4` and your public IP.
 
 **Why:** SSH gives you a terminal on the VM. It only works from the IP you allowed in step 3.
 
-**Portal path, from Windows PowerShell on your PC** (Windows has `ssh` built in). The first line makes the key file
-private, which `ssh` insists on:
+**One way for everyone: Cloud Shell.** No key download, no PowerShell. It works however you created the VM.
+Open [shell.azure.com](https://shell.azure.com) (Bash) and paste these lines one after the other:
 
-```powershell
-icacls "$HOME\Downloads\vm-nexttram_key.pem" /inheritance:r /grant:r "$($env:USERNAME):R"
-ssh -i "$HOME\Downloads\vm-nexttram_key.pem" azureuser@nexttram-mateus.germanywestcentral.cloudapp.azure.com
+```bash
+# 1. Make sure Cloud Shell has an SSH key (skips this if it already has one)
+ls ~/.ssh/id_rsa.pub || ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa -N ""
+
+# 2. Put that key on the VM
+az vm user update -g rg-nexttram -n vm-nexttram -u azureuser --ssh-key-value "$(cat ~/.ssh/id_rsa.pub)" -o none
+
+# 3. Let Cloud Shell's IP through the SSH rule
+az network nsg rule update -g rg-nexttram --nsg-name nsg-nexttram-web -n Allow-SSH-from-me --source-address-prefixes $(curl -s https://api.ipify.org) -o none
+
+# 4. Log in
+ssh azureuser@$(az network public-ip show -g rg-nexttram -n pip-nexttram --query dnsSettings.fqdn -o tsv)
 ```
 
-**CLI path, from Cloud Shell:** `ssh azureuser@$DNS_LABEL.$LOC.cloudapp.azure.com`
-
-Type `yes` the first time.
+When it asks "Are you sure you want to continue connecting?", type `yes` and press Enter.
 
 **Check:** the prompt changes to `azureuser@vm-nexttram:~$`. Try `ip addr show eth0`: the VM only knows its private
 10.20.1.x address. Azure translates the public IP to it at the edge.
 
-**SSH hangs?** Your IP probably changed. Update the rule's source IP in the NSG (step 3) and try again.
+**Can't connect anymore?** (The ssh command gets stuck, nothing happens.) Cloud Shell's IP changed. Paste line 3 and line 4 again.
 
 All following commands run **on the VM**.
 
@@ -294,11 +302,11 @@ doesn't load, `journalctl -u caddy -n 50` shows why (usually: wrong name, or por
 1. **Break the firewall:** in the portal, open the NSG and change `Allow-HTTPS` to **Deny**. Reload the site: it hangs.
    Change it back. That's what the NSG does.
 2. **Effective rules:** open the VM → **Networking → Network settings**. You see your rules plus Azure's defaults,
-   exactly as they apply to the NIC. (CLI: `az network nic list-effective-nsg -g $RG -n nic-nexttram -o table`.)
+   exactly as they apply to the NIC. (CLI: `az network nic list-effective-nsg -g rg-nexttram -n nic-nexttram -o table`.)
 3. **Private vs public:** on the VM, `curl -s https://api.ipify.org` shows the public IP, while `ip addr` shows only the
    private one.
-4. **Resize:** stop the VM, change its size to Standard_B2s, start it, and run `nproc` (2 CPUs now). Change it back,
-   because B2s isn't free.
+4. **Resize:** stop the VM, change its size to Standard_B2als_v2, start it, and run `free -h` (4 GB RAM now instead of 1).
+   Change it back, because B2als_v2 isn't free.
 5. **Compare with the answer key:** read [`main.bicep`](main.bicep). It's every step you just clicked, as code.
    That's infrastructure as code: the same setup, repeatable, in two minutes.
 
@@ -339,12 +347,12 @@ group are not copied to the resources inside it automatically.
 ### Step 14. Azure Policy: rules nobody can skip
 
 **Why:** a policy is a rule Azure enforces when anyone creates or changes a resource. You assign two built-in policies
-to the resource group: resources only in Germany West Central, and VMs only in the size Standard_B1s. That is how
+to the resource group: resources only in Germany West Central, and VMs only in the size Standard_B2ts_v2. That is how
 companies stop someone from creating an expensive VM by accident.
 
 **Portal:** search **Policy** → **Assignments** → **Assign policy**. Scope: your subscription / rg-nexttram. Policy
 definition: search **Allowed locations**. On the **Parameters** tab pick **Germany West Central**. Review + create.
-Then a second assignment with **Allowed virtual machine size SKUs**, parameter **Standard_B1s**.
+Then a second assignment with **Allowed virtual machine size SKUs**, parameter **Standard_B2ts_v2**.
 
 **CLI:**
 
@@ -355,10 +363,10 @@ SKU_DEF=$(az policy definition list --query "[?displayName=='Allowed virtual mac
 az policy assignment create -n allowed-locations --scope $RG_ID --policy $LOC_DEF \
   --params '{"listOfAllowedLocations":{"value":["germanywestcentral"]}}'
 az policy assignment create -n allowed-vm-sizes --scope $RG_ID --policy $SKU_DEF \
-  --params '{"listOfAllowedSKUs":{"value":["Standard_B1s"]}}'
+  --params '{"listOfAllowedSKUs":{"value":["Standard_B2ts_v2"]}}'
 ```
 
-**Check:** wait about 5 minutes, then try to break the rule: `az vm resize -g $RG -n vm-nexttram --size Standard_B2s`.
+**Check:** wait about 5 minutes, then try to break the rule: `az vm resize -g rg-nexttram -n vm-nexttram --size Standard_B2als_v2`.
 Azure refuses with `RequestDisallowedByPolicy`. Under Policy → **Compliance** you see whether your existing resources
 follow the rules (the first scan takes up to 30 minutes).
 
@@ -401,7 +409,7 @@ az role assignment create --role Reader --scope $RG_ID --assignee "<their email 
 ```
 
 **Check:** rg-nexttram → Access control (IAM) → **Check access** → search their name: it shows Reader at this resource
-group. `az role assignment list -g $RG -o table` lists every assignment.
+group. `az role assignment list -g rg-nexttram -o table` lists every assignment.
 
 ### Step 17. Activity log: who did what
 

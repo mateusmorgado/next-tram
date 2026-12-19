@@ -14,8 +14,8 @@ param location string = resourceGroup().location
 @description('Short prefix for every resource name.')
 param name string = 'nexttram'
 
-@description('VM size. Standard_B1s (1 vCPU, 1 GB RAM) is in the Azure free account for 12 months.')
-param vmSize string = 'Standard_B1s'
+@description('VM size. Standard_B2ts_v2 (2 vCPU, 1 GB RAM) is in the Azure free account for 12 months (B1s is being retired).')
+param vmSize string = 'Standard_B2ts_v2'
 
 @description('Linux user you log in with over SSH.')
 param adminUsername string = 'azureuser'
