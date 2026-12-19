@@ -278,7 +278,9 @@ Your browser can't open the site yet. That comes in step 10.
 from Let's Encrypt by itself. It listens on 80 and 443 (the ports your NSG opened) and passes every request to the app
 on 8080. This pattern is called a reverse proxy.
 
-Put your DNS name from step 4 in the first line, then paste the rest:
+**Your DNS name** is the web address of your public IP from step 4. Find it in the Portal: search **pip-nexttram** →
+at the top right under **DNS name**. It looks like `nexttram-mateus.germanywestcentral.cloudapp.azure.com`.
+Put it after `DNS=` in the first line, then paste the rest:
 
 ```bash
 DNS=nexttram-mateus.germanywestcentral.cloudapp.azure.com
