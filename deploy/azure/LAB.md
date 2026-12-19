@@ -60,7 +60,7 @@ MY_IP=$(curl -s https://api.ipify.org)   # this Cloud Shell's public IP, used fo
 az group create -n $RG -l $LOC
 ```
 
-**Check:** `az group show -n rg-nexttram -o table` shows it with `Succeeded`. If Germany West Central is refused for
+**Check:** `az group show -n rg-nexttram --query properties.provisioningState -o tsv` prints `Succeeded`. If Germany West Central is refused for
 your subscription, use West Europe everywhere instead.
 
 ### Step 2. Virtual network and subnet
