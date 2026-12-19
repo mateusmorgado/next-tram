@@ -154,7 +154,8 @@ Standard_B2ts_v2 (2 vCPU, 1 GB RAM) is small and cheap and enough for NextTram. 
 - **Networking:** virtual network `vnet-nexttram`, subnet `snet-web`, public IP `pip-nexttram`,
   NIC network security group **None** (again: the subnet's NSG is enough).
 - **Management:** tick **Enable auto-shutdown**, 11:00 PM, time zone (UTC+01:00) Amsterdam, Berlin…
-- **Review + create → Create**, then **Download private key and create resource**. Keep the `.pem` file: it's your key.
+- **Review + create → Create.** If Azure offers a key file to download, you can download it, but you won't need it:
+  step 6 logs in from Cloud Shell.
 
 **CLI:** (the key pair is created in Cloud Shell's `~/.ssh`)
 
@@ -176,22 +177,29 @@ shows `VM running`, a private IP like `10.20.1.4` and your public IP.
 
 **Why:** SSH gives you a terminal on the VM. It only works from the IP you allowed in step 3.
 
-**Portal path, from Windows PowerShell on your PC** (Windows has `ssh` built in). The first line makes the key file
-private, which `ssh` insists on:
+**One way for everyone: Cloud Shell.** No key download, no PowerShell. It works however you created the VM.
+Open [shell.azure.com](https://shell.azure.com) (Bash) and paste these lines one after the other:
 
-```powershell
-icacls "$HOME\Downloads\vm-nexttram_key.pem" /inheritance:r /grant:r "$($env:USERNAME):R"
-ssh -i "$HOME\Downloads\vm-nexttram_key.pem" azureuser@nexttram-mateus.germanywestcentral.cloudapp.azure.com
+```bash
+# 1. Make sure Cloud Shell has an SSH key (skips this if it already has one)
+ls ~/.ssh/id_rsa.pub || ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa -N ""
+
+# 2. Put that key on the VM
+az vm user update -g rg-nexttram -n vm-nexttram -u azureuser --ssh-key-value "$(cat ~/.ssh/id_rsa.pub)" -o none
+
+# 3. Let Cloud Shell's IP through the SSH rule
+az network nsg rule update -g rg-nexttram --nsg-name nsg-nexttram-web -n Allow-SSH-from-me --source-address-prefixes $(curl -s https://api.ipify.org) -o none
+
+# 4. Log in
+ssh azureuser@$(az network public-ip show -g rg-nexttram -n pip-nexttram --query dnsSettings.fqdn -o tsv)
 ```
 
-**CLI path, from Cloud Shell:** `ssh azureuser@$DNS_LABEL.$LOC.cloudapp.azure.com`
-
-Type `yes` the first time.
+When it asks "Are you sure you want to continue connecting?", type `yes` and press Enter.
 
 **Check:** the prompt changes to `azureuser@vm-nexttram:~$`. Try `ip addr show eth0`: the VM only knows its private
 10.20.1.x address. Azure translates the public IP to it at the edge.
 
-**SSH hangs?** Your IP probably changed. Update the rule's source IP in the NSG (step 3) and try again.
+**SSH hangs later?** Cloud Shell's IP changes now and then. Paste line 3 and line 4 again.
 
 All following commands run **on the VM**.
 
