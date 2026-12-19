@@ -6,6 +6,9 @@ and create it again in minutes.
 
 The real NextTram keeps running on Vercel. This is a second copy for learning.
 
+**Want to learn it by building each piece yourself? Follow the hands-on [LAB.md](LAB.md)** (Azure Portal and `az`
+commands, step by step). The files here are the answer key: they build the same thing in one go.
+
 ## What gets built
 
 ```
@@ -45,7 +48,7 @@ The real NextTram keeps running on Vercel. This is a second copy for learning.
   Without it, this setup costs roughly 10 € a month while the VM runs (less with the nightly shutdown).
 - Nothing to install: everything runs in **Azure Cloud Shell** in your browser.
 
-## Steps
+## One-command version (answer key)
 
 **1. Open Cloud Shell.** Go to [shell.azure.com](https://shell.azure.com) and pick **Bash**.
 The first time, it asks for a storage account; "No storage account required" is fine too.
