@@ -199,7 +199,7 @@ When it asks "Are you sure you want to continue connecting?", type `yes` and pre
 **Check:** the prompt changes to `azureuser@vm-nexttram:~$`. Try `ip addr show eth0`: the VM only knows its private
 10.20.1.x address. Azure translates the public IP to it at the edge.
 
-**SSH hangs later?** Cloud Shell's IP changes now and then. Paste line 3 and line 4 again.
+**Can't connect anymore?** (The ssh command gets stuck, nothing happens.) Cloud Shell's IP changed. Paste line 3 and line 4 again.
 
 All following commands run **on the VM**.
 
