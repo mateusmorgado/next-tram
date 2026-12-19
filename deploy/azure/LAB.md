@@ -31,8 +31,8 @@ Time: about 1.5 hours. Cost: see step 0. Stuck? The finished version is [`main.b
 ### Step 0. Put a budget alarm on your subscription
 
 **Why:** Azure bills by the hour. A budget emails you before a forgotten resource gets expensive.
-This lab stays in the free account if you have one (Standard_B2ats_v2 VM and a small disk for 12 months). Without the free
-account it costs about 10 € a month while everything exists, and nothing once you delete it in step 18.
+This lab stays in the free account if you have one (Standard_B2ats_v2 VM and a small disk for 12 months). On pay-as-you-go
+it costs about 10 € a month while everything exists (about 1.50 € for three days), and nothing once you delete it in step 18.
 
 **Portal:** search **Cost Management** → **Budgets** → **+ Add**. Scope: your subscription. Amount: **5** (€).
 Alert condition: **Actual**, **80 %**, your email. Create.
