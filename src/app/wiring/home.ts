@@ -64,6 +64,7 @@ export function wireHome(): void {
 
   $('setupBtn').addEventListener('click', () => openSetup(state.activeId));
   $('themeBtn').addEventListener('click', toggleTheme);
+  $('mapBtn').addEventListener('click', () => import('../screens/map/index.ts').then((m) => m.openMap()).catch(() => {}));
   $('watchBtn').addEventListener('click', () => {
     state.watch = !state.watch;
     applyWatch();

@@ -2,7 +2,7 @@
  * Builds the app into dist/ (what Vercel serves). Run with `npm run build`.
  *  1. Copies public/ (index.html, icons, manifest, service worker).
  *  2. Bundles the TypeScript in src/app/main.ts into app.js (+ lazy chunks) with esbuild.
- *  3. Builds the CSS with Tailwind: src/styles/index.css → styles.css, src/styles/intro.css → intro.css.
+ *  3. Builds the CSS with Tailwind: src/styles/index.css → styles.css, intro.css → intro.css, map.css → map.css (with Leaflet's CSS).
  *  4. Fills the service worker's file list and cache version, so the whole app works offline.
  *  5. Writes the release version from package.json into index.html (footer) and the cache name.
  */
@@ -52,7 +52,7 @@ await build({
 
 // Tailwind's command-line tool, run with this same Node (works the same on Windows, macOS and Linux).
 const tailwind = join(root, 'node_modules/@tailwindcss/cli/dist/index.mjs');
-for (const [input, output] of [['index.css', 'styles.css'], ['intro.css', 'intro.css']]) {
+for (const [input, output] of [['index.css', 'styles.css'], ['intro.css', 'intro.css'], ['map.css', 'map.css']]) {
   execFileSync(process.execPath, [tailwind, '-i', join(root, 'src/styles', input), '-o', join(dist, output), '--minify'], {
     cwd: root,
     stdio: ['ignore', 'ignore', 'inherit'],

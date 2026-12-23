@@ -1,0 +1,73 @@
+/* The live map (src/app/screens/map). Built into its own dist/map.css with Leaflet's CSS, loaded only when the map opens. */
+@import 'leaflet/dist/leaflet.css';
+
+.tmap {
+  box-sizing: border-box; border: 0; padding: 0; margin: 0; overflow: hidden;
+  width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  background: var(--bg); color: var(--text);
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+}
+.tmap:not([open]) { display: none; }
+.tmap::backdrop { background: var(--bg); }
+
+.tmap-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 12px 10px 16px;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.tmap-head { flex: 1; min-width: 0; }
+.tmap-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.tmap-note { margin: 2px 0 0; font-size: 12px; line-height: 1.3; color: var(--text-2); }
+.tmap-toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); white-space: nowrap; cursor: pointer; }
+.tmap-toggle input { accent-color: var(--go); width: 16px; height: 16px; margin: 0; }
+
+.tmap-map { position: relative; min-height: 0; background: var(--surface-2); }
+.tmap .leaflet-container { font: inherit; background: var(--surface-2); }
+
+.tmap-hint {
+  position: absolute; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + 74px); transform: translateX(-50%); z-index: 1000;
+  padding: 8px 14px; border-radius: 999px; background: var(--surface); color: var(--text); box-shadow: var(--shadow), 0 0 0 1px var(--line);
+  font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none;
+}
+.tmap-hint[hidden] { display: none; }
+
+.tmap-locate {
+  width: 34px; height: 34px; display: grid; place-items: center; padding: 0;
+  background: #fff; color: #333; cursor: pointer;
+}
+.tmap-locate svg { width: 18px; height: 18px; }
+.tmap .leaflet-control-attribution { font-size: 11px; }
+.tmap .leaflet-bottom { bottom: env(safe-area-inset-bottom); }
+
+/* Vehicles: a coloured dot with the line number and a small arrow showing the direction. */
+.tmap-veh { position: relative; transition: transform 1s linear; }
+.tmap.zooming .tmap-veh { transition: none; }
+.tmap-dot {
+  position: absolute; inset: 3px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px #fff, 0 1px 4px rgb(0 0 0 / 0.35);
+}
+.tmap-arrow {
+  position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -21px 0 0 -5px;
+  border: 5px solid transparent; border-bottom: 7px solid; border-top-width: 0;
+  transform-origin: 5px 21px;
+}
+.tmap-veh.waiting .tmap-dot { opacity: 0.75; }
+.tmap-veh.waiting .tmap-arrow { display: none; }
+.tmap-veh.late .tmap-dot { box-shadow: 0 0 0 2px var(--now), 0 1px 4px rgb(0 0 0 / 0.35); }
+
+/* Pop-ups follow the app's theme. */
+.tmap .leaflet-popup-content-wrapper, .tmap .leaflet-popup-tip { background: var(--surface); color: var(--text); box-shadow: var(--shadow), 0 0 0 1px var(--line); }
+.tmap .leaflet-popup-content { margin: 12px 14px; font-size: 14px; line-height: 1.35; }
+.tmap .leaflet-tooltip { background: var(--surface); color: var(--text); border-color: var(--line); font-weight: 600; }
+.tmap-pop h3 { margin: 0 0 8px; font-size: 15px; }
+.tmap-row { display: flex; align-items: center; gap: 8px; }
+.tmap-row + .tmap-row { margin-top: 8px; }
+.tmap-deps { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.tmap-deps li { display: flex; align-items: center; gap: 8px; }
+.tmap-deps .badge { min-width: 30px; height: 24px; font-size: 13px; }
+.tmap-to { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tmap-deps strong, .tmap-deps s { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tmap-deps .delay.sm { margin-right: 0; }
+.tmap-muted, .tmap-est, .tmap-plan { margin: 0; color: var(--text-2); font-size: 12px; }
+
