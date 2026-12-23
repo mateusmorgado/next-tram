@@ -119,7 +119,7 @@ export async function openMap(): Promise<void> {
   if (isDark()) dialog.classList.add('dark');
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://transitous.org">Transitous</a>',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://transitous.org/sources/">Transitous</a>',
   }).addTo(map);
 
   // Stops draw on a canvas (the app's global svg rule would squash Leaflet's SVG layer), so CSS colours are read once here.
@@ -211,9 +211,11 @@ export async function openMap(): Promise<void> {
     tripsAbort?.abort();
     const ctl = (tripsAbort = new AbortController());
     const now = Date.now();
+    // Counted when the request starts, so a slow or failed one is not repeated by the 1-second tick:
+    // at most one request per 30 s while the map sits still, plus one after each pan or zoom.
+    lastTrips = now;
     try {
       hops = await client.trips(bounds(), now - 60000, now + TRIPS_AHEAD_MS, map.getZoom(), ctl.signal);
-      lastTrips = now;
       hint.hidden = true;
     } catch {
       if (ctl.signal.aborted) return;
