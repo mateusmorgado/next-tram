@@ -21,7 +21,8 @@ const client = createMapClient();
 const MIN_ZOOM_VEHICLES = 13;
 const MIN_ZOOM_STOPS = 14;
 const TRIPS_EVERY_MS = 30000;
-const TRIPS_AHEAD_MS = 3 * 60000;
+// 10 minutes ahead: barely bigger replies than 3, and enough hops to draw most of the tracks at once.
+const TRIPS_AHEAD_MS = 10 * 60000;
 
 const ASSET = (path: string): string => new URL(path, document.baseURI).href;
 
@@ -128,6 +129,10 @@ export async function openMap(): Promise<void> {
   const ink = { go: cssVar('--go', '#12805c'), text: cssVar('--text-2', '#5d5f66'), surface: cssVar('--surface', '#ffffff') };
 
   const canHover = matchMedia('(hover: hover)').matches;
+  // Tracks come from the same tram request (each hop carries its track), so they cost no extra request.
+  // They pile up as you watch, drawn under the stops and trams.
+  const trackLayer = L.layerGroup().addTo(map);
+  const tracks = new Map<string, { line: L.Polyline; product: Product }>();
   const stopLayer = L.layerGroup().addTo(map);
   const vehicleLayer = L.layerGroup().addTo(map);
   const vehicles = new Map<string, L.Marker>();
@@ -201,6 +206,28 @@ export async function openMap(): Promise<void> {
     }
   }
 
+  function drawTracks(): void {
+    if (tracks.size > 2000) {
+      trackLayer.clearLayers();
+      tracks.clear();
+    }
+    for (const h of hops) {
+      if (!wanted(h.product) || h.path.length < 2) continue;
+      const key = `${h.product}|${h.line}|${h.fromName}|${h.toName}`;
+      if (tracks.has(key)) continue;
+      const c = colorOf(city, h.product, h.line, h.apiColor);
+      const line = L.polyline(h.path, { color: c.bg, weight: h.product === 'tram' ? 4 : 3, opacity: h.product === 'tram' ? 0.5 : 0.35, interactive: false, lineCap: 'round' });
+      line.addTo(trackLayer);
+      tracks.set(key, { line, product: h.product });
+    }
+    for (const [key, tr] of tracks) {
+      if (!wanted(tr.product)) {
+        trackLayer.removeLayer(tr.line);
+        tracks.delete(key);
+      }
+    }
+  }
+
   async function loadTrips(): Promise<void> {
     if (map.getZoom() < MIN_ZOOM_VEHICLES) {
       hops = [];
@@ -221,6 +248,7 @@ export async function openMap(): Promise<void> {
       if (ctl.signal.aborted) return;
       showHint(t('map.error'));
     }
+    drawTracks();
     drawVehicles();
   }
 
@@ -318,6 +346,7 @@ export async function openMap(): Promise<void> {
   map.on('zoomend', () => setTimeout(() => dialog.classList.remove('zooming'), 50));
 
   busBox.addEventListener('change', () => {
+    drawTracks();
     drawVehicles();
     loadStops();
   });

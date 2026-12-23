@@ -42,7 +42,7 @@
 .tmap .leaflet-bottom { bottom: env(safe-area-inset-bottom); }
 
 /* Vehicles: a coloured dot with the line number and a small arrow showing the direction. */
-.tmap-veh { position: relative; transition: transform 1s linear; }
+.tmap-veh { transition: transform 1s linear; } /* Leaflet places it with position: absolute */
 .tmap.zooming .tmap-veh { transition: none; }
 .tmap-dot {
   position: absolute; inset: 3px; border-radius: 50%; display: grid; place-items: center;
