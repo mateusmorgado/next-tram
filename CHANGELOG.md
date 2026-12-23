@@ -7,6 +7,7 @@ a fix bumps the last one (2.1.0 → 2.1.1). When `main` gets a new version, GitH
 ## [2.1.0] - 2026-12-23
 
 - New live map (map button in the header): trams move along their tracks, and tapping a stop shows its next departures. Positions are estimated from the timetable and live delays, not GPS.
+- New opt-in setting "Direction when you open: By location": near your destination, the app opens on the trip back. The location stays on the device.
 - The app now shows its version in the footer, linked to this changelog.
 - Every new version on `main` gets a git tag and a GitHub release automatically.
 - The Android and Wear OS apps carry the same version number.

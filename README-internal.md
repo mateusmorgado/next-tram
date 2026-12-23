@@ -39,6 +39,7 @@ All of them share one TypeScript module, [`src/transit/`](src/transit/).
 - **Punctuality as words.** early (yellow), on time, late (1–3 min), +late (4–7), ++late (8+).
 - **Tap to track.** Tap a departure or stop card to lock the countdown onto that tram; "Back to fastest" returns to automatic.
 - **Trip back (⇅).** From the destination to *both* home stops, so you take whichever gets you home first. Walk optional.
+- **Direction by location.** Settings → *Direction when you open* → "By location" (off by default): within 1 km of the destination, and closer to it than to a home stop, the app opens on the trip back; near a home stop it opens on the way there. Checked on open and when you return after 2 minutes. Shortcuts and your own ⇅ taps win. The position never leaves the device.
 - **Data sources.** Leipzig: [Transitous](https://transitous.org) (MOTIS), falling back to DB HAFAS (`v6.db.transport.rest`). Berlin: BVG HAFAS (`v6.bvg.transport.rest`), falling back to Transitous. Only departures from the exact stop you chose count.
 - **Stop names.** `edlichstr`, `Edlichstrasse` and `Edlichstraße` all match; stop IDs are looked up once and cached on the device.
 

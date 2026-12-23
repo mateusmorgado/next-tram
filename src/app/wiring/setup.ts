@@ -1,5 +1,6 @@
 /** Events of the setup sheet: stops, walk times, look and behaviour settings, the walk stopwatch. */
 import type { CityKey, ModeFilter } from '../../transit/index.ts';
+import { setAutoDirection } from '../auto-direction.ts';
 import { $, closest } from '../dom.ts';
 import { render } from '../render.ts';
 import { setupCombo } from '../setup/combo.ts';
@@ -53,6 +54,11 @@ export function wireSetup(): void {
   $('bufferSeg').addEventListener('click', (e) => {
     const b = closest(e, '[data-buffer]');
     if (b) setBuffer(Number(b.dataset.buffer));
+  });
+
+  $('autoDirSeg').addEventListener('click', (e) => {
+    const b = closest(e, '[data-auto]');
+    if (b) setAutoDirection(b.dataset.auto === 'yes');
   });
 
   // Walk stopwatch

@@ -21,13 +21,14 @@
 <body>
 <main>
   <h1>NextTram privacy</h1>
-  <p class="meta">For the NextTram app, its assistant connections and the Next Tram Alexa skill. Last updated 12 November 2026.</p>
+  <p class="meta">For the NextTram app, its assistant connections and the Next Tram Alexa skill. Last updated 23 December 2026.</p>
 
   <h2>The short version</h2>
-  <p>NextTram has no accounts. It never asks for your name, email address, location or password, and it sells or shares nothing.</p>
+  <p>NextTram has no accounts. It never asks for your name, email address or password, it uses your location only if you allow it, and it sells nothing.</p>
 
   <h2>What stays on your phone</h2>
   <p>Your saved stops and settings are kept in your browser’s storage on your device.</p>
+  <p>If you turn on “Direction when you open: By location”, your position is compared with your saved stops on your device. It is not sent or stored.</p>
 
   <h2>What is stored online</h2>
   <ul>
@@ -37,7 +38,7 @@
 
   <h2>Who else sees what</h2>
   <ul>
-    <li>To find departures, NextTram sends the stop names or coordinates of your route to public transit services (Transitous and transport.rest). Nothing else is sent.</li>
+    <li>To find departures, NextTram sends the stop names or coordinates of your route to public transit services (Transitous and transport.rest). If you tap “Use the stop nearest to me”, your position is sent to them once to find stops around you. The live map asks them for the area you are looking at.</li>
     <li>The app and its online part are hosted by Vercel; the favorites are stored with Upstash. Like any web host they see technical data such as IP addresses in their logs.</li>
     <li>Alexa voice requests are handled by Amazon under Amazon’s own privacy terms. NextTram only receives the request text Amazon passes on.</li>
   </ul>
@@ -49,10 +50,10 @@
 
   <h1 lang="de">Datenschutz (Deutsch)</h1>
   <div lang="de">
-    <p>NextTram hat keine Konten und fragt nie nach Name, E-Mail, Standort oder Passwort.</p>
-    <p><b>Auf deinem Gerät:</b> deine Haltestellen und Einstellungen.</p>
+    <p>NextTram hat keine Konten und fragt nie nach Name, E-Mail oder Passwort. Den Standort nutzt es nur, wenn du ihn erlaubst.</p>
+    <p><b>Auf deinem Gerät:</b> deine Haltestellen und Einstellungen. Mit „Richtung beim Öffnen: Nach Standort“ wird dein Standort nur auf dem Gerät mit deinen Haltestellen verglichen.</p>
     <p><b>Online:</b> deine Favoriten unter einem zufälligen persönlichen Code (nur Haltestellennamen, Koordinaten, Gehzeiten; nach einem Jahr ohne Nutzung gelöscht). Wenn du Alexa mit „frag next tram nach dem Code“ verbindest, speichern wir einen Einweg-Hash der anonymen Kennung, die Amazon dem Skill gibt, zusammen mit deinem Code. Die 2-stellige Zahl wird nach Gebrauch oder nach 5 Minuten gelöscht. „Alexa, sag next tram, vergiss meine Haltestellen“ löscht die Verbindung sofort.</p>
-    <p><b>Weitergabe:</b> Für die Abfahrtszeiten gehen Haltestellennamen oder Koordinaten an öffentliche Fahrplandienste (Transitous, transport.rest). Gehostet bei Vercel, gespeichert bei Upstash. Sprachanfragen verarbeitet Amazon nach eigenen Bedingungen.</p>
+    <p><b>Weitergabe:</b> Für die Abfahrtszeiten gehen Haltestellennamen oder Koordinaten an öffentliche Fahrplandienste (Transitous, transport.rest); beim Tippen auf „Nächste Haltestelle zu mir verwenden“ einmalig auch dein Standort, bei der Live-Karte der gezeigte Kartenausschnitt. Gehostet bei Vercel, gespeichert bei Upstash. Sprachanfragen verarbeitet Amazon nach eigenen Bedingungen.</p>
     <p><b>Löschen:</b> Schreib an <a href="mailto:nextTram@morgado.tech">nextTram@morgado.tech</a> mit deinem Code.</p>
   </div>
 </main>

@@ -2,6 +2,7 @@
 import { stepTrip } from '../actions.ts';
 import { openDelayInfo } from '../components/delay-chip.ts';
 import { renderFavs, renderRoute } from '../components/route-bar.ts';
+import { directionOnReturn } from '../auto-direction.ts';
 import { PICK_KEEP_HIDDEN_MS } from '../config.ts';
 import { autoRefresh, refresh, resetData, switchRoute } from '../data.ts';
 import { $, closest } from '../dom.ts';
@@ -25,6 +26,7 @@ export function wireHome(): void {
   });
   $('swapBtn').addEventListener('click', () => {
     session.reversed = !session.reversed;
+    session.directionChoice++;
     resetData();
     renderRoute();
     refresh();
@@ -121,6 +123,7 @@ export function wireHome(): void {
       session.selectedId = null;
       render();
     }
+    if (session.hiddenAt && Date.now() - session.hiddenAt > PICK_KEEP_HIDDEN_MS) directionOnReturn();
     session.hiddenAt = 0;
     if (Date.now() - session.lastFetch > 30_000) autoRefresh(true);
   });

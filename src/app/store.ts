@@ -16,6 +16,8 @@ export const state: AppState = loadState();
 export const session = {
   /** Trip back home instead of going out. */
   reversed: false,
+  /** Goes up each time you pick a direction or route yourself, so the location doesn't override it. */
+  directionChoice: 0,
   connections: [] as Connection[],
   /** Last successful load. */
   lastFetch: 0,
@@ -78,6 +80,7 @@ function loadState(): AppState {
     mark,
     buffer,
     run,
+    autoDirection: saved.autoDirection === true,
     // The old `countdown` flag is ignored on purpose: the seconds countdown is now everyone's default.
     clock: saved.clock === 'minutes' ? 'minutes' : 'timer',
     defaults: DEFAULTS_VERSION,

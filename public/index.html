@@ -284,6 +284,16 @@
       </div>
 
       <div class="grid gap-1.5">
+        <span class="field-label"><span data-i18n="setup.dir">Direction when you open</span> <span data-i18n="setup.allRoutes">all routes</span></span>
+        <div class="segmented" id="autoDirSeg" role="radiogroup" aria-label="Direction when you open" data-i18n-attr="aria-label:setup.dir">
+          <button type="button" role="radio" data-auto="no" data-i18n="setup.dirOut">Way there</button>
+          <button type="button" role="radio" data-auto="yes" data-i18n="setup.dirAuto">By location</button>
+        </div>
+        <p class="hint" data-i18n="setup.dirHint">By location: near your destination, it opens on the trip back. Your location stays on this device.</p>
+        <p class="m-0 text-sm text-now" id="autoDirError" role="alert" hidden></p>
+      </div>
+
+      <div class="grid gap-1.5">
         <span class="field-label"><span data-i18n="setup.mark">Big mark on the card</span> <span data-i18n="setup.allRoutes">all routes</span></span>
         <div class="segmented" id="markSeg" role="radiogroup" aria-label="Big mark on the card" data-i18n-attr="aria-label:setup.mark">
           <button type="button" role="radio" data-mark="stop" data-i18n="setup.markStop">Stop initials</button>
