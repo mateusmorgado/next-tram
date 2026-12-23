@@ -57,6 +57,14 @@ Deployed on **Vercel**: every push to `main` goes live, every pull request gets 
 
 **Watch:** on screens 380 px wide or less the app switches to a round, glanceable layout. Tap the route name to cycle favorites, the countdown to refresh. The ⌚ button previews it on a phone or desktop.
 
+## Releases
+
+The version is in `package.json` and shows in the app's footer (linked to [CHANGELOG.md](CHANGELOG.md)). To release:
+
+1. Bump `version` with `npm version minor --no-git-tag-version` (new feature) or `patch` (fix). This also updates `package-lock.json`.
+2. Add a `## [x.y.z] - YYYY-MM-DD` section at the top of `CHANGELOG.md` (a test checks they match).
+3. When that reaches `main`, the `release` workflow tags `vx.y.z` and publishes a GitHub release with those notes. The Android apps get the same version name.
+
 ## Android & Wear OS apps
 
 Prebuilt APKs are on the [`android-latest`](https://github.com/mateusmorgado/next-tram/releases/tag/android-latest) release:

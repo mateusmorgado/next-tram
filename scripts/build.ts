@@ -4,6 +4,7 @@
  *  2. Bundles the TypeScript in src/app/main.ts into app.js (+ lazy chunks) with esbuild.
  *  3. Builds the CSS with Tailwind: src/styles/index.css → styles.css, src/styles/intro.css → intro.css.
  *  4. Fills the service worker's file list and cache version, so the whole app works offline.
+ *  5. Writes the release version from package.json into index.html (footer) and the cache name.
  */
 import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
@@ -29,6 +30,11 @@ async function listFiles(dir: string): Promise<string[]> {
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(join(root, 'public'), dist, { recursive: true });
+
+// The release version (see CHANGELOG.md) shown in the footer.
+const { version: appVersion } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+const indexPath = join(dist, 'index.html');
+await writeFile(indexPath, (await readFile(indexPath, 'utf8')).replaceAll('__APP_VERSION__', appVersion));
 
 await build({
   entryPoints: [join(root, 'src/app/main.ts')],
@@ -60,7 +66,7 @@ const version = hash.digest('hex').slice(0, 10);
 
 const swPath = join(dist, 'sw.js');
 const sw = (await readFile(swPath, 'utf8'))
-  .replace('__VERSION__', version)
+  .replace('__VERSION__', `${appVersion}-${version}`)
   .replace('/*__FILES__*/', files.map((f) => JSON.stringify(f)).join(', '));
 await writeFile(swPath, sw);
-console.log(`Built dist/ (${files.length} files, cache ${version})`);
+console.log(`Built dist/ v${appVersion} (${files.length} files, cache ${version})`);
