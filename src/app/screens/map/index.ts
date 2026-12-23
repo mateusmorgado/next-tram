@@ -115,11 +115,11 @@ export async function openMap(): Promise<void> {
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   new Locate({ position: 'bottomright' }).addTo(map);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-  const style = isDark() ? 'dark_all' : 'light_all';
-  L.tileLayer(`https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png`, {
-    subdomains: 'abcd',
+  // OpenStreetMap's own tiles: free, no API key (CARTO's now ask for one). In dark mode map.css darkens them.
+  if (isDark()) dialog.classList.add('dark');
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a> · <a href="https://transitous.org">Transitous</a>',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://transitous.org">Transitous</a>',
   }).addTo(map);
 
   // Stops draw on a canvas (the app's global svg rule would squash Leaflet's SVG layer), so CSS colours are read once here.

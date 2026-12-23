@@ -23,6 +23,8 @@
 
 .tmap-map { position: relative; min-height: 0; background: var(--surface-2); }
 .tmap .leaflet-container { font: inherit; background: var(--surface-2); }
+/* OSM tiles are light only: in dark mode invert them and turn the colours back, so water stays blue. */
+.tmap.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6); }
 
 .tmap-hint {
   position: absolute; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + 74px); transform: translateX(-50%); z-index: 1000;
