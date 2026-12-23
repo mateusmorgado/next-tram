@@ -91,6 +91,7 @@ export function stripUndefined<T extends object>(o: T): Partial<T> {
 export function switchRoute(id: string, force = false): void {
   if (!force && id === state.activeId && session.lastFetch) return;
   state.activeId = id;
+  session.directionChoice++;
   session.reversed = false;
   resetData();
   saveState();

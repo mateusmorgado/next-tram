@@ -37,11 +37,13 @@ jobs:
             echo "KEY_ALIAS=nexttram" >> "$GITHUB_ENV"
           fi
           echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - name: Read the release version
+        run: echo "APP_VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
       - name: Build APKs (Phone + Wear OS)
         working-directory: android
         env:
           VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: 1.0.${{ github.run_number }}
+          VERSION_NAME: ${{ env.APP_VERSION }} (${{ github.run_number }})
           GIT_SHA: ${{ github.sha }}
         run: gradle --no-daemon :app:assembleRelease :wear:assembleRelease
       - name: Name the APKs

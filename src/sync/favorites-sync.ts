@@ -50,6 +50,8 @@ export function sanitizeRoutes(routes: unknown): Route[] {
     .slice(0, MAX_ROUTES)
     .map((r: Raw): Route | null => {
       if (!r || typeof r !== 'object') return null;
+      // A route from a city the app no longer has (the removed Altenburg demo) can't be answered.
+      if (r.city != null && r.city !== 'leipzig' && r.city !== 'berlin') return null;
       const dest = cleanStop(r.dest);
       const stops = (Array.isArray(r.stops) ? r.stops : [])
         .slice(0, 2)

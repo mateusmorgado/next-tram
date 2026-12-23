@@ -39,6 +39,7 @@ export function openSetup(routeId: string | null): void {
   $('pinBtn').hidden = !base;
   $('saveBtn').textContent = base ? t('setup.save') : t('setup.add');
   $('setupError').hidden = true;
+  $('autoDirError').hidden = true;
   syncSetupForm();
   $<HTMLDialogElement>('setupSheet').showModal();
 }
@@ -58,6 +59,7 @@ export function syncSetupForm(): void {
   document.querySelectorAll<HTMLElement>('#markSeg button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mark === state.mark)));
   document.querySelectorAll<HTMLElement>('#bufferSeg button').forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.buffer) === state.buffer)));
   document.querySelectorAll<HTMLElement>('#runSeg button').forEach((b) => b.setAttribute('aria-checked', String((b.dataset.run === 'yes') === state.run)));
+  document.querySelectorAll<HTMLElement>('#autoDirSeg button').forEach((b) => b.setAttribute('aria-checked', String((b.dataset.auto === 'yes') === state.autoDirection)));
   $<HTMLInputElement>('stopDest').value = form.draft.dest ? shortStopName(form.draft.dest.name) : '';
   $<HTMLInputElement>('routeLabel').value = form.draft.label || '';
   syncSteppers();
@@ -153,6 +155,7 @@ export function saveSetup(asNew: boolean): void {
     state.routes = state.routes.map((r) => (r.id === form.editingId ? route : r));
   }
   state.activeId = route.id;
+  session.directionChoice++;
   saveState();
   $<HTMLDialogElement>('setupSheet').close();
   session.reversed = false;

@@ -39,6 +39,7 @@ All of them share one TypeScript module, [`src/transit/`](src/transit/).
 - **Punctuality as words.** early (yellow), on time, late (1–3 min), +late (4–7), ++late (8+).
 - **Tap to track.** Tap a departure or stop card to lock the countdown onto that tram; "Back to fastest" returns to automatic.
 - **Trip back (⇅).** From the destination to *both* home stops, so you take whichever gets you home first. Walk optional.
+- **Direction by location.** Settings → *Direction when you open* → "By location" (off by default): within 1 km of the destination, and closer to it than to a home stop, the app opens on the trip back; near a home stop it opens on the way there. Checked on open and when you return after 2 minutes. Shortcuts and your own ⇅ taps win. The position never leaves the device.
 - **Data sources.** Leipzig: [Transitous](https://transitous.org) (MOTIS), falling back to DB HAFAS (`v6.db.transport.rest`). Berlin: BVG HAFAS (`v6.bvg.transport.rest`), falling back to Transitous. Only departures from the exact stop you chose count.
 - **Stop names.** `edlichstr`, `Edlichstrasse` and `Edlichstraße` all match; stop IDs are looked up once and cached on the device.
 
@@ -56,6 +57,14 @@ npm run build      # dist/ (what Vercel deploys)
 Deployed on **Vercel**: every push to `main` goes live, every pull request gets a preview URL (`vercel.json` builds `dist/` and serves the `api/` functions). Also runs on its own Azure VM with a virtual network, firewall and HTTPS: **[deploy/azure](deploy/azure/README.md)** (`npm run serve` is the self-hosting server). To install, open the URL in Chrome → menu → **Install app**. Long-press the icon for route shortcuts (`?route=lej-hbf`, `&back=1` for the trip back).
 
 **Watch:** on screens 380 px wide or less the app switches to a round, glanceable layout. Tap the route name to cycle favorites, the countdown to refresh. The ⌚ button previews it on a phone or desktop.
+
+## Releases
+
+The version is in `package.json` and shows in the app's footer (linked to [CHANGELOG.md](CHANGELOG.md)). To release:
+
+1. Bump `version` with `npm version minor --no-git-tag-version` (new feature) or `patch` (fix). This also updates `package-lock.json`.
+2. Add a `## [x.y.z] - YYYY-MM-DD` section at the top of `CHANGELOG.md` (a test checks they match).
+3. When that reaches `main`, the `release` workflow tags `vx.y.z` and publishes a GitHub release with those notes. The Android apps get the same version name.
 
 ## Android & Wear OS apps
 

@@ -17,6 +17,8 @@ export interface AppState {
   buffer: number;
   /** Running for a tram is allowed (all routes). */
   run: boolean;
+  /** Start on the trip back when you're near the destination (needs the location, off by default). */
+  autoDirection: boolean;
   /** Big clock on the card: live mm:ss countdown (default) or whole minutes. */
   clock: 'timer' | 'minutes';
   /** Version of the built-in routes the saved favorites were last updated to. */

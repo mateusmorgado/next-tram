@@ -18,5 +18,6 @@ export * from './parse/common.ts';
 export * from './client.ts';
 export * from './route.ts';
 export * from './catching.ts';
+export * from './direction.ts';
 export * from './display.ts';
 export * from './speech.ts';

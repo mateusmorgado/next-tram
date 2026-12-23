@@ -1,0 +1,25 @@
+# When main gets a version (package.json) that has no tag yet, tags it v<version> and
+# publishes a GitHub release with that version's notes from CHANGELOG.md.
+name: release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "v$VERSION is already released."
+            exit 0
+          fi
+          # Notes: the lines under "## [VERSION]" up to the next "## [" heading.
+          awk -v v="$VERSION" '/^## \[/{f = index($0, "[" v "]") > 0; next} f' CHANGELOG.md > notes.md
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "NextTram $VERSION" --notes-file notes.md

@@ -1,6 +1,6 @@
 {
   "name": "next-tram",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "When can I actually catch the next tram? Live departures for Leipzig and Berlin as a PWA, MCP server and Alexa skill.",
   "private": true,
   "type": "module",
@@ -24,6 +24,8 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@types/leaflet": "^1.9.23",
+    "leaflet": "^1.9.4",
     "three": "^0.160.0"
   }
 }

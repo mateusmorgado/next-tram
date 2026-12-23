@@ -1,6 +1,6 @@
 /** The app's saved state (localStorage) and what is on screen right now (`session`). */
 import { MARKS, STORAGE_KEY } from './config.ts';
-import { DEFAULTS_VERSION, DEFAULT_ROUTES, RETIRED_DEFAULTS } from '../data/stops.ts';
+import { CITIES, DEFAULTS_VERSION, DEFAULT_ROUTES, RETIRED_DEFAULTS } from '../data/stops.ts';
 import { isValidCode, newCode, pushRoutes } from '../sync/favorites-sync.ts';
 import { BUFFER_CHOICES, bufferSecs } from '../transit/index.ts';
 import type { Connection, Plan, Route } from '../transit/index.ts';
@@ -16,6 +16,8 @@ export const state: AppState = loadState();
 export const session = {
   /** Trip back home instead of going out. */
   reversed: false,
+  /** Goes up each time you pick a direction or route yourself, so the location doesn't override it. */
+  directionChoice: 0,
   connections: [] as Connection[],
   /** Last successful load. */
   lastFetch: 0,
@@ -52,6 +54,9 @@ function loadState(): AppState {
     saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
   } catch {}
   let routes: Route[] = Array.isArray(saved.routes) && saved.routes.length ? saved.routes : clone(DEFAULT_ROUTES);
+  // Favorites from a city the app no longer has (the removed Altenburg demo) can't load, so they go.
+  routes = routes.filter((r) => r && r.city in CITIES);
+  if (!routes.length) routes = clone(DEFAULT_ROUTES);
   // Saved favorites that are still old built-in defaults get dropped or swapped for the new ones, once.
   if ((saved.defaults || 1) < DEFAULTS_VERSION) {
     routes = routes.flatMap((r) => {
@@ -75,6 +80,7 @@ function loadState(): AppState {
     mark,
     buffer,
     run,
+    autoDirection: saved.autoDirection === true,
     // The old `countdown` flag is ignored on purpose: the seconds countdown is now everyone's default.
     clock: saved.clock === 'minutes' ? 'minutes' : 'timer',
     defaults: DEFAULTS_VERSION,

@@ -1,5 +1,6 @@
 /** Start of the app: picks the language and theme, connects the buttons, and loads the first departures. */
 import { renderFavs, renderRoute } from './components/route-bar.ts';
+import { directionOnOpen } from './auto-direction.ts';
 import { autoRefresh, refresh, scheduleRefresh } from './data.ts';
 import { $, closest } from './dom.ts';
 import { setupInstall } from './install.ts';
@@ -13,12 +14,13 @@ import { applyTheme, applyWatch } from './theme.ts';
 import { wire } from './wiring/index.ts';
 import { applyStaticText, detectLang, getLang, savedLang, setLang } from '../i18n/index.ts';
 
-/** ?route=<id> and ?back=1 open a specific favorite (used by shortcuts and the watch). */
-export function applyUrlParams(): void {
+/** ?route=<id> and ?back=1 open a specific favorite (used by shortcuts and the watch). True when the link asked for one. */
+export function applyUrlParams(): boolean {
   const p = new URLSearchParams(location.search);
   const id = p.get('route');
   if (id && state.routes.some((r) => r.id === id)) state.activeId = id;
   if (p.get('back') === '1') session.reversed = true;
+  return Boolean(id || p.get('back'));
 }
 
 /** ?lang=de|en|pt opens the app in that language (a link shared in German stays German). */
@@ -34,14 +36,16 @@ export async function init(): Promise<void> {
   renderLangSwitch();
   document.fonts?.ready.then(() => { inkCache.clear(); render(); });
   setHeroLeftHandler(() => autoRefresh(true));
-  applyUrlParams();
+  const asked = applyUrlParams();
   applyTheme();
   applyWatch();
   wire();
   resumeWalkTimer();
   renderFavs();
   renderRoute();
-  refresh();
+  // A shortcut says where you're going; otherwise the location may turn the route (opt-in).
+  if (asked) refresh();
+  else void directionOnOpen().then(refresh);
   scheduleRefresh();
   setInterval(render, 1000);
   scheduleSync();

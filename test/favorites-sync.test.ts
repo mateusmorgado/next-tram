@@ -101,3 +101,8 @@ test('API saves favorites and assistants read the first one back', async () => {
   assert.equal(await fetchRoutes('k7qm2xrdzzzz', { fetchImpl: viaApi }), null);
   assert.equal(await fetchRoutes('nope', { fetchImpl: viaApi }), null);
 });
+
+test('sanitizeRoutes drops routes from cities the app no longer has', () => {
+  const old = { ...DEFAULT_ROUTES[0], id: 'abg-busbahnhof', city: 'altenburg' };
+  assert.deepEqual(sanitizeRoutes([old, DEFAULT_ROUTES[1]]).map((r) => r.id), [DEFAULT_ROUTES[1].id]);
+});

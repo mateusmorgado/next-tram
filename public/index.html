@@ -52,6 +52,9 @@
       </div>
       <div class="flex gap-1 max-[380px]:gap-0">
         <button class="icon-btn ai-btn" id="aiBtn" type="button" aria-label="Add NextTram to your assistant" title="Add to your assistant" data-i18n-attr="aria-label:header.ai;title:header.aiTitle">AI</button>
+        <button class="icon-btn watch:hidden" id="mapBtn" type="button" aria-label="Live map" title="Live map" data-i18n-attr="aria-label:header.map;title:header.map">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
+        </button>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme" title="Theme" data-i18n-attr="aria-label:header.theme;title:header.themeTitle">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
         </button>
@@ -126,6 +129,7 @@
       <a class="promo-link ext" id="apkLink" href="https://github.com/mateusmorgado/next-tram/releases/download/android-latest/NextTram.apk" rel="noopener" data-i18n="footer.apk" hidden>Android app (APK)</a>
       <a class="promo-link ext" href="https://nexttram.morgado.tech" target="_blank" rel="noopener" data-i18n="footer.about">About NextTram</a>
       <a class="promo-link ext" href="https://github.com/mateusmorgado/next-tram" target="_blank" rel="noopener">GitHub</a>
+      <a class="promo-link ext" id="versionLink" href="https://github.com/mateusmorgado/next-tram/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's new">v__APP_VERSION__</a>
     </div>
     <div class="lang-switch" id="langSwitch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
     </div>
@@ -277,6 +281,16 @@
           <button type="button" role="radio" data-run="yes" data-i18n="setup.runYes">If it's the only way</button>
           <button type="button" role="radio" data-run="no" data-i18n="setup.runNo">Never</button>
         </div>
+      </div>
+
+      <div class="grid gap-1.5">
+        <span class="field-label"><span data-i18n="setup.dir">Direction when you open</span> <span data-i18n="setup.allRoutes">all routes</span></span>
+        <div class="segmented" id="autoDirSeg" role="radiogroup" aria-label="Direction when you open" data-i18n-attr="aria-label:setup.dir">
+          <button type="button" role="radio" data-auto="no" data-i18n="setup.dirOut">Way there</button>
+          <button type="button" role="radio" data-auto="yes" data-i18n="setup.dirAuto">By location</button>
+        </div>
+        <p class="hint" data-i18n="setup.dirHint">By location: near your destination, it opens on the trip back. Your location stays on this device.</p>
+        <p class="m-0 text-sm text-now" id="autoDirError" role="alert" hidden></p>
       </div>
 
       <div class="grid gap-1.5">
