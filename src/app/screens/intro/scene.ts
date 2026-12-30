@@ -624,13 +624,16 @@ export function createScene(host: HTMLElement, opts: SceneOptions = {}) {
     raf = requestAnimationFrame(frame);
   }
 
-  function start() {
-    if (reduced) {
-      const goal = VIEWS[mode];
-      view.target.copy(goal.target);
-      Object.assign(view, { radius: goal.radius, polar: goal.polar, azimuth: goal.azimuth });
-      resize();
-      draw(0);
+  function drawStatic() {
+    const goal = VIEWS[mode];
+    view.target.copy(goal.target);
+    Object.assign(view, { radius: goal.radius, polar: goal.polar, azimuth: goal.azimuth });
+    resize();
+    draw(clockSecs);
+  }
+  function start(force = false) {
+    if (reduced && !force) {
+      drawStatic();
       return;
     }
     if (running) return;
@@ -642,8 +645,9 @@ export function createScene(host: HTMLElement, opts: SceneOptions = {}) {
     running = false;
     cancelAnimationFrame(raf);
   }
-  const onVisibility = () => (document.hidden ? stop() : wanted && start());
+  const onVisibility = () => (document.hidden ? stop() : wanted && start(manualPlay));
   let wanted = false;
+  let manualPlay = false;
   document.addEventListener('visibilitychange', onVisibility);
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stop(); opts.onLost?.(); });
 
@@ -660,13 +664,24 @@ export function createScene(host: HTMLElement, opts: SceneOptions = {}) {
       }
       resize();
     },
-    play(nextMode: SceneMode, onUpdate: (s: SceneUpdate) => void) {
+    play(nextMode: SceneMode, onUpdate: (s: SceneUpdate) => void, startPaused = false) {
       mode = nextMode;
       opts.onUpdate = onUpdate;
       clockSecs = 0;
       last = {};
+      if (startPaused) {
+        wanted = false;
+        stop();
+        drawStatic();
+        return;
+      }
       wanted = true;
-      start();
+      start(manualPlay);
+    },
+    resume() {
+      manualPlay = true;
+      wanted = true;
+      start(true);
     },
     pause() {
       wanted = false;

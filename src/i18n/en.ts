@@ -286,6 +286,8 @@ export default {
   'intro.of': '{n} of {total}',
   'intro.skip': 'Skip',
   'intro.close': 'Close',
+  'intro.pause': 'Pause',
+  'intro.play': 'Play',
   'intro.back': 'Back',
   'intro.next': 'Next',
   'intro.setup': 'Set up my stops',

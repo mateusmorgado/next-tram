@@ -37,7 +37,7 @@ export function mountVoice(stage: HTMLElement, ctx: DemoContext): () => void {
       }
       setAttr(root, 'data-phase', t < 0.35 ? 'idle' : t < 1.5 ? 'ask' : t < 5.1 ? 'answer' : 'out');
     },
-    ctx.reduced,
+    ctx,
     3,
   );
 }

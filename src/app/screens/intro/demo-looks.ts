@@ -38,7 +38,7 @@ export function mountLooks(stage: HTMLElement, ctx: DemoContext): () => void {
       setText(unit, timer ? '' : 'min');
       setText(mark, look === 'line' ? '3' : 'Ed');
     },
-    ctx.reduced,
+    ctx,
     EACH * 2.5,
   );
 }

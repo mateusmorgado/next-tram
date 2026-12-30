@@ -50,13 +50,17 @@ export async function openIntro(opts: IntroOptions = {}): Promise<IntroResult> {
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dark = isDark();
+  let paused = reduced;
+  const pauseListeners = new Set<(p: boolean) => void>();
   const dialog = document.createElement('dialog');
   dialog.className = 'intro';
+  dialog.classList.toggle('is-paused', paused);
   dialog.setAttribute('aria-labelledby', 'introTitle');
   dialog.innerHTML = `
     <div class="in-body">
       <header class="in-head">
         <div class="in-progress" aria-hidden="true">${STEPS.map(() => '<span></span>').join('')}</div>
+        <button class="text-btn in-pause" type="button" aria-pressed="${paused ? 'true' : 'false'}">${paused ? t('intro.play') : t('intro.pause')}</button>
         <button class="text-btn in-skip" type="button">${t('intro.skip')}</button>
       </header>
       <div class="in-stage"></div>
@@ -74,6 +78,7 @@ export async function openIntro(opts: IntroOptions = {}): Promise<IntroResult> {
 
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => dialog.querySelector(sel) as T;
   const stage = $('.in-stage');
+  const pauseBtn = $<HTMLButtonElement>('.in-pause');
   let index = -1;
   let unmount: (() => void) | null = null;
   let result: IntroResult = 'skip';
@@ -85,6 +90,13 @@ export async function openIntro(opts: IntroOptions = {}): Promise<IntroResult> {
   const ctx: DemoContext = {
     reduced,
     dark,
+    get paused() {
+      return paused;
+    },
+    onPauseChange(fn) {
+      pauseListeners.add(fn);
+      return () => pauseListeners.delete(fn);
+    },
     scene(host: HTMLElement) {
       scenePromise ||= sceneModule.then((mod) => {
         if (!mod || !dialog.isConnected) return null;
@@ -99,6 +111,15 @@ export async function openIntro(opts: IntroOptions = {}): Promise<IntroResult> {
     },
     sceneNow: () => scene,
   };
+
+  function setPaused(next: boolean) {
+    if (paused === next) return;
+    paused = next;
+    dialog.classList.toggle('is-paused', paused);
+    pauseBtn.setAttribute('aria-pressed', String(paused));
+    pauseBtn.textContent = paused ? t('intro.play') : t('intro.pause');
+    pauseListeners.forEach((fn) => fn(paused));
+  }
 
   function show(i: number) {
     const next = Math.min(Math.max(i, 0), STEPS.length - 1);
@@ -130,6 +151,7 @@ export async function openIntro(opts: IntroOptions = {}): Promise<IntroResult> {
     dialog.close();
   });
   $('.in-prev').addEventListener('click', () => show(index - 1));
+  pauseBtn.addEventListener('click', () => setPaused(!paused));
   $('.in-skip').addEventListener('click', () => dialog.close());
   dialog.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') show(index + 1);

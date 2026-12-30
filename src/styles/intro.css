@@ -27,6 +27,7 @@ html.desktop-mode .intro { width: calc(100vw / var(--z, 1)); height: calc(100dvh
 .in-progress span { flex: 1; height: 5px; border-radius: 3px; background: var(--surface-2); transition: background 0.2s; }
 .in-progress .done { background: color-mix(in srgb, var(--go) 45%, var(--surface-2)); }
 .in-progress .now { background: var(--go); }
+.in-pause { padding: 8px 6px; }
 .in-skip { padding: 8px 2px 8px 8px; }
 
 .in-copy { display: grid; gap: 6px; align-content: start; min-height: 172px; }
@@ -256,6 +257,11 @@ html.desktop-mode .intro { width: calc(100vw / var(--z, 1)); height: calc(100dvh
   .in-bubble { font-size: 16px; }
   .in-logos img { width: 36px; height: 36px; }
   .in-walkset span:first-child { display: none; }
+}
+
+.intro.is-paused .in-stage *, .intro.is-paused .in-stage *::after,
+html[data-motion="paused"] .appdemo *, html[data-motion="paused"] .appdemo *::after {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

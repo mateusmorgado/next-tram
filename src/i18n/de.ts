@@ -285,6 +285,8 @@ export default {
   'intro.of': '{n} von {total}',
   'intro.skip': 'Überspringen',
   'intro.close': 'Schließen',
+  'intro.pause': 'Pause',
+  'intro.play': 'Abspielen',
   'intro.back': 'Zurück',
   'intro.next': 'Weiter',
   'intro.setup': 'Meine Haltestellen einrichten',

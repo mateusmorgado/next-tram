@@ -5,6 +5,8 @@ import { t } from '../../../i18n/index.ts';
 export interface DemoContext {
   reduced: boolean;
   dark: boolean;
+  paused?: boolean;
+  onPauseChange?(fn: (paused: boolean) => void): () => void;
   scene(host: HTMLElement): Promise<IntroScene | null>;
   sceneNow(): IntroScene | null;
 }
@@ -36,24 +38,50 @@ export function isDark() {
   return (parseInt(m[1], 16) * 299 + parseInt(m[2], 16) * 587 + parseInt(m[3], 16) * 114) / 1000 < 128;
 }
 
+export type TimelineControl = boolean | Pick<DemoContext, 'reduced' | 'paused' | 'onPauseChange'>;
+
 /** Run `tick(seconds, loopNo)` every frame, looping after `total` seconds. Returns a stop function. */
-export function timeline(total: number, tick: (seconds: number, loop: number) => void, reduced: boolean, frozenAt = total * 0.8): () => void {
-  if (reduced) {
-    tick(frozenAt, 0);
-    return () => {};
-  }
+export function timeline(total: number, tick: (seconds: number, loop: number) => void, control: TimelineControl, frozenAt = total * 0.8): () => void {
+  const initiallyPaused = typeof control === 'boolean' ? control : Boolean(control.paused ?? control.reduced);
+  const subscribe = typeof control === 'boolean' ? undefined : control.onPauseChange;
   let raf = 0;
   let dead = false;
-  const t0 = performance.now();
+  let paused = initiallyPaused;
+  let elapsed = initiallyPaused ? frozenAt * 1000 : 0;
+  let prev = performance.now();
+
   const frame = (now: number) => {
-    if (dead) return;
-    const s = Math.max(0, now - t0) / 1000;
+    if (dead || paused) return;
+    elapsed += Math.max(0, now - prev);
+    prev = now;
+    const s = elapsed / 1000;
     tick(s % total, Math.floor(s / total));
     raf = requestAnimationFrame(frame);
   };
-  raf = requestAnimationFrame(frame);
+
+  const setPaused = (next: boolean) => {
+    if (dead || paused === next) return;
+    paused = next;
+    if (paused) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    } else {
+      prev = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  };
+
+  const off = subscribe?.(setPaused);
+
+  if (paused) {
+    tick(frozenAt, 0);
+  } else {
+    raf = requestAnimationFrame(frame);
+  }
+
   return () => {
     dead = true;
+    off?.();
     cancelAnimationFrame(raf);
   };
 }

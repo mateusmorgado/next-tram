@@ -2,7 +2,7 @@
 import { t } from '../../../i18n/index.ts';
 import type { SceneUpdate } from './scene.ts';
 import { setAttr, setText } from './helpers.ts';
-import type { Demo } from './helpers.ts';
+import type { Demo, IntroScene } from './helpers.ts';
 
 // ── 2 + 3. The 3D neighbourhood ──
 // The same picture, flat: shows while the 3D scene loads and where WebGL is not available.
@@ -79,19 +79,29 @@ export function mountScene(mode: 'shortcut' | 'run'): Demo {
     if (mode === 'shortcut') update({ mode, walkMin: 3, leaveMin: 4, phase: 'saved' });
     lastWalk = 3;
 
+    let activeScene: IntroScene | null = null;
+    const offPause = ctx.onPauseChange?.((p) => {
+      if (dead || !activeScene) return;
+      if (p) activeScene.pause();
+      else activeScene.resume();
+    });
+
     ctx.scene(box).then((scene) => {
       if (dead || !scene) return;
+      activeScene = scene;
       if (mode === 'shortcut') {
         lastWalk = 5;
         update({ mode, walkMin: 5, leaveMin: 2, phase: 'street' });
       }
       scene.attach(box);
-      scene.play(mode, update);
+      const startPaused = Boolean(ctx.paused ?? ctx.reduced);
+      scene.play(mode, update, startPaused);
       box.classList.add('live');
     });
 
     return () => {
       dead = true;
+      offPause?.();
       ctx.sceneNow()?.pause();
     };
   };

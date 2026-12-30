@@ -285,6 +285,8 @@ export default {
   'intro.of': '{n} de {total}',
   'intro.skip': 'Pular',
   'intro.close': 'Fechar',
+  'intro.pause': 'Pausar',
+  'intro.play': 'Reproduzir',
   'intro.back': 'Voltar',
   'intro.next': 'Próximo',
   'intro.setup': 'Configurar minhas paradas',

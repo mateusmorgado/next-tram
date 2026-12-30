@@ -60,7 +60,7 @@ export function mountFast(stage: HTMLElement, ctx: DemoContext): () => void {
       fast?.classList.toggle('ok', t >= 0.75);
       setText(slow, clock(Math.min(t, 11.4) * 1.6));
     },
-    ctx.reduced,
+    ctx,
     10,
   );
 }
